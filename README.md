@@ -4,9 +4,9 @@ This Slay the Spire 2 mod generates a preview of encounters available for each p
 
 ## Path Guide
 
-Hover over a normal map node to see the maximum number of unknown, merchant, treasure, rest, enemy, and elite encounters reachable above that node. The hovered node is excluded from its count.
+Hover over a normal map node to see the maximum number of unknown, merchant, treasure, rest, enemy, and elite encounters available along routes starting at that node. Counts include the hovered node's own encounter.
 
-Click entries in the in-game map legend to select which encounter types the guide shows. A dot marks each selected entry; click it again to deselect it. Multiple types can be selected. With nothing selected, the guide shows all encounter types with nonzero counts. If none of the selected types occur ahead, the guide is hidden. Selections remain while closing and reopening the same map screen and reset when that screen is destroyed. The legend’s existing hover highlights still work.
+Click entries in the in-game map legend to select which encounter types the guide shows. A dot marks each selected entry; click it again to deselect it. Multiple types can be selected. With nothing selected, the guide shows all encounter types with nonzero counts. If none of the selected types occur at or ahead of the hovered node, the guide is hidden. Selections remain while closing and reopening the same map screen and reset when that screen is destroyed. The legend’s existing hover highlights still work.
 
 Each encounter type is maximized independently. For example, the displayed elite maximum and rest maximum may come from different routes after a branch.
 

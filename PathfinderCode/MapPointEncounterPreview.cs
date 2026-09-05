@@ -73,7 +73,7 @@ internal static class MapPointEncounterPreview
     private static void AddPreview(NNormalMapPoint mapPoint, ulong instanceId)
     {
         var countsByPoint = new Dictionary<MapPoint, EncounterCounts>();
-        var counts = CountMaximumEncountersAhead(mapPoint.Point, countsByPoint);
+        var counts = CountMaximumEncountersFrom(mapPoint.Point, countsByPoint);
         var rowMaximums = CountRowMaximums(mapPoint.Point, countsByPoint);
         var result = CreatePreview(counts, rowMaximums, MapLegendEncounterFilter.For(mapPoint));
         if (result is null)
@@ -166,7 +166,7 @@ internal static class MapPointEncounterPreview
 
             if (candidate.coord.row == point.coord.row)
             {
-                maximums = maximums.Maximum(CountMaximumEncountersAhead(candidate, countsByPoint));
+                maximums = maximums.Maximum(CountMaximumEncountersFrom(candidate, countsByPoint));
             }
 
             foreach (var parent in candidate.parents)
@@ -182,7 +182,7 @@ internal static class MapPointEncounterPreview
         return maximums;
     }
 
-    private static EncounterCounts CountMaximumEncountersAhead(
+    private static EncounterCounts CountMaximumEncountersFrom(
         MapPoint point,
         Dictionary<MapPoint, EncounterCounts> countsByPoint)
     {
@@ -194,13 +194,14 @@ internal static class MapPointEncounterPreview
         var descendantMaximums = new EncounterCounts();
         foreach (var child in point.Children)
         {
-            // Count each reachable child, excluding the point being previewed.
             descendantMaximums = descendantMaximums.Maximum(
-                CountMaximumEncountersAhead(child, countsByPoint).Add(child.PointType));
+                CountMaximumEncountersFrom(child, countsByPoint));
         }
 
-        countsByPoint[point] = descendantMaximums;
-        return descendantMaximums;
+        // Every route from this point includes its own encounter exactly once.
+        var counts = descendantMaximums.Add(point.PointType);
+        countsByPoint[point] = counts;
+        return counts;
     }
 
     private static (Control Root, Func<bool> UpdateRows)? CreatePreview(
