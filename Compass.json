@@ -1,0 +1,12 @@
+{
+  "id": "Compass",
+  "name": "Compass",
+  "author": "Aaron",
+  "description": "Shows the maximum encounters available beyond a map node.",
+  "version": "v0.1.1",
+  "min_game_version": "0.107.0",
+  "has_pck": false,
+  "has_dll": true,
+  "dependencies": [],
+  "affects_gameplay": false
+}

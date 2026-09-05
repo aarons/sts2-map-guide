@@ -1,1 +1,11 @@
 references/
+bin/
+obj/
+.godot/
+
+# Local OS and IDE files
+.DS_Store
+.idea/
+.vs/
+*.user
+*.suo
