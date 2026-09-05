@@ -69,31 +69,55 @@ internal static class MapPointEncounterPreview
     private static void AddPreview(NNormalMapPoint mapPoint, ulong instanceId)
     {
         var counts = CountMaximumEncounters(mapPoint.Point, []);
-        var preview = new Label
-        {
-            Name = $"CompassEncounterPreview{mapPoint.Point.coord.col}_{mapPoint.Point.coord.row}",
-            Text = FormatCounts(counts),
-            Position = new Vector2(42f, -70f),
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            Visible = false,
-            ZIndex = 20,
-        };
-        preview.AddThemeFontSizeOverride("font_size", 18);
-        preview.AddThemeColorOverride("font_color", Colors.White);
-        preview.AddThemeColorOverride("font_outline_color", Colors.Black);
-        preview.AddThemeConstantOverride("outline_size", 6);
+        var preview = CreatePreview(counts);
+        preview.Name = $"CompassEncounterPreview{mapPoint.Point.coord.col}_{mapPoint.Point.coord.row}";
         mapPoint.AddChild(preview);
+        var tree = mapPoint.GetTree();
 
-        void ShowPreview(NClickableControl _) => preview.Visible = true;
+        void PositionPreview()
+        {
+            if (!preview.Visible)
+            {
+                return;
+            }
+
+            // Work in map-local UI units, letting Godot apply viewport / display scaling.
+            // Recalculate while visible so scrolling and resizing keep the guide on screen.
+            var inverse = mapPoint.GetGlobalTransformWithCanvas().AffineInverse();
+            var viewport = mapPoint.GetViewportRect();
+            var topLeft = inverse * viewport.Position;
+            var bottomRight = inverse * viewport.End;
+            const float gap = 96f;
+            const float margin = 12f;
+            var x = gap;
+            if (x + preview.Size.X > bottomRight.X - margin)
+            {
+                x = -gap - preview.Size.X;
+            }
+
+            preview.Position = new Vector2(
+                Mathf.Clamp(x, topLeft.X + margin,
+                    Mathf.Max(topLeft.X + margin, bottomRight.X - preview.Size.X - margin)),
+                Mathf.Clamp(-preview.Size.Y / 2f, topLeft.Y + margin,
+                    Mathf.Max(topLeft.Y + margin, bottomRight.Y - preview.Size.Y - margin)));
+        }
+
+        void ShowPreview(NClickableControl _)
+        {
+            preview.Visible = true;
+            PositionPreview();
+        }
         void HidePreview(NClickableControl _) => preview.Visible = false;
         void CleanUp()
         {
+            tree.ProcessFrame -= PositionPreview;
             mapPoint.Focused -= ShowPreview;
             mapPoint.Unfocused -= HidePreview;
             mapPoint.TreeExiting -= CleanUp;
             TrackedPoints.Remove(instanceId);
         }
 
+        tree.ProcessFrame += PositionPreview;
         mapPoint.Focused += ShowPreview;
         mapPoint.Unfocused += HidePreview;
         mapPoint.TreeExiting += CleanUp;
@@ -120,14 +144,69 @@ internal static class MapPointEncounterPreview
         return counts;
     }
 
-    private static string FormatCounts(EncounterCounts counts)
+    private static Control CreatePreview(EncounterCounts counts)
     {
-        return $"Unknown  {counts.Unknown}\n" +
-               $"Merchant {counts.Shop}\n" +
-               $"Treasure {counts.Treasure}\n" +
-               $"Rest     {counts.RestSite}\n" +
-               $"Enemy    {counts.Monster}\n" +
-               $"Elite    {counts.Elite}";
+        var preview = new Control
+        {
+            Size = new Vector2(128f, 240f),
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            Visible = false,
+            ZIndex = 20,
+        };
+        preview.AddChild(new TextureRect
+        {
+            // Disable the texture's intrinsic minimum BEFORE assigning its size.
+            // Otherwise Godot clamps Size to the full-size parchment asset.
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            Texture = GD.Load<Texture2D>("res://images/atlases/ui_atlas.sprites/map/map_legend.tres"),
+            Size = preview.Size,
+            StretchMode = TextureRect.StretchModeEnum.Scale,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        });
+
+        var font = GD.Load<Font>("res://themes/kreon_bold_glyph_space_one.tres");
+        (string Icon, int Count)[] rows =
+        [
+            ("unknown", counts.Unknown),
+            ("shop", counts.Shop),
+            ("chest", counts.Treasure),
+            ("rest", counts.RestSite),
+            ("monster", counts.Monster),
+            ("elite", counts.Elite),
+        ];
+        for (var i = 0; i < rows.Length; i++)
+        {
+            var (icon, count) = rows[i];
+            var y = 24f + i * 32f;
+            preview.AddChild(new TextureRect
+            {
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                Texture = GD.Load<Texture2D>(
+                    $"res://images/atlases/ui_atlas.sprites/map/icons/map_{icon}.tres"),
+                Position = new Vector2(26f, y - 3.5f),
+                Size = new Vector2(35f, 35f),
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                MouseFilter = Control.MouseFilterEnum.Ignore,
+            });
+            var label = new Label
+            {
+                Text = count.ToString(),
+                Position = new Vector2(54f, y),
+                Size = new Vector2(36f, 28f),
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Center,
+                MouseFilter = Control.MouseFilterEnum.Ignore,
+            };
+            label.AddThemeFontOverride("font", font);
+            label.AddThemeFontSizeOverride("font_size", 24);
+            label.AddThemeColorOverride("font_color", new Color("294667"));
+            label.AddThemeColorOverride("font_shadow_color", new Color(0f, 0f, 0f, 0.063f));
+            label.AddThemeConstantOverride("shadow_offset_x", 1);
+            label.AddThemeConstantOverride("shadow_offset_y", 1);
+            preview.AddChild(label);
+        }
+
+        return preview;
     }
 
     private readonly record struct EncounterCounts(
