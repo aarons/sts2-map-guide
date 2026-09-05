@@ -19,6 +19,10 @@ internal static class MapPointEncounterPreview
 
     private static void OnNodeAdded(Node node)
     {
+        if (node is NMapLegendItem legendItem)
+        {
+            MapLegendEncounterFilter.Track(legendItem);
+        }
         if (node is NNormalMapPoint mapPoint)
         {
             Track(mapPoint);
@@ -71,19 +75,27 @@ internal static class MapPointEncounterPreview
         var countsByPoint = new Dictionary<MapPoint, EncounterCounts>();
         var counts = CountMaximumEncountersAhead(mapPoint.Point, countsByPoint);
         var rowMaximums = CountRowMaximums(mapPoint.Point, countsByPoint);
-        var preview = CreatePreview(counts, rowMaximums);
-        if (preview is null)
+        var result = CreatePreview(counts, rowMaximums, MapLegendEncounterFilter.For(mapPoint));
+        if (result is null)
         {
             TrackedPoints.Remove(instanceId);
             return;
         }
 
+        var (preview, updateRows) = result.Value;
+        var focused = false;
         preview.Name = $"PathfinderEncounterPreview{mapPoint.Point.coord.col}_{mapPoint.Point.coord.row}";
         mapPoint.AddChild(preview);
         var tree = mapPoint.GetTree();
 
         void PositionPreview()
         {
+            if (!focused)
+            {
+                return;
+            }
+
+            preview.Visible = updateRows();
             if (!preview.Visible)
             {
                 return;
@@ -112,10 +124,14 @@ internal static class MapPointEncounterPreview
 
         void ShowPreview(NClickableControl _)
         {
-            preview.Visible = true;
+            focused = true;
             PositionPreview();
         }
-        void HidePreview(NClickableControl _) => preview.Visible = false;
+        void HidePreview(NClickableControl _)
+        {
+            focused = false;
+            preview.Visible = false;
+        }
         void CleanUp()
         {
             tree.ProcessFrame -= PositionPreview;
@@ -187,16 +203,17 @@ internal static class MapPointEncounterPreview
         return descendantMaximums;
     }
 
-    private static Control? CreatePreview(EncounterCounts counts, EncounterCounts rowMaximums)
+    private static (Control Root, Func<bool> UpdateRows)? CreatePreview(
+        EncounterCounts counts, EncounterCounts rowMaximums, MapLegendEncounterFilter filter)
     {
-        (string Icon, int Count, int RowMaximum)[] rows =
+        (MapPointType Type, string Icon, int Count, int RowMaximum)[] rows =
         [
-            ("unknown", counts.Unknown, rowMaximums.Unknown),
-            ("shop", counts.Shop, rowMaximums.Shop),
-            ("chest", counts.Treasure, rowMaximums.Treasure),
-            ("rest", counts.RestSite, rowMaximums.RestSite),
-            ("monster", counts.Monster, rowMaximums.Monster),
-            ("elite", counts.Elite, rowMaximums.Elite),
+            (MapPointType.Unknown, "unknown", counts.Unknown, rowMaximums.Unknown),
+            (MapPointType.Shop, "shop", counts.Shop, rowMaximums.Shop),
+            (MapPointType.Treasure, "chest", counts.Treasure, rowMaximums.Treasure),
+            (MapPointType.RestSite, "rest", counts.RestSite, rowMaximums.RestSite),
+            (MapPointType.Monster, "monster", counts.Monster, rowMaximums.Monster),
+            (MapPointType.Elite, "elite", counts.Elite, rowMaximums.Elite),
         ];
         rows = Array.FindAll(rows, row => row.Count != 0);
         if (rows.Length == 0)
@@ -213,7 +230,7 @@ internal static class MapPointEncounterPreview
             Visible = false,
             ZIndex = 20,
         };
-        preview.AddChild(new TextureRect
+        var background = new TextureRect
         {
             // Disable the texture's intrinsic minimum BEFORE assigning its size.
             // Otherwise Godot clamps Size to the full-size parchment asset.
@@ -222,19 +239,23 @@ internal static class MapPointEncounterPreview
             Size = preview.Size,
             StretchMode = TextureRect.StretchModeEnum.Scale,
             MouseFilter = Control.MouseFilterEnum.Ignore,
-        });
+        };
+        preview.AddChild(background);
 
+        var rowControls = new List<(MapPointType Type, Control Control)>();
         var font = GD.Load<Font>("res://themes/kreon_bold_glyph_space_one.tres");
         for (var i = 0; i < rows.Length; i++)
         {
-            var (icon, count, rowMaximum) = rows[i];
-            var y = verticalPadding + i * rowSpacing;
-            preview.AddChild(new TextureRect
+            var (type, icon, count, rowMaximum) = rows[i];
+            var rowControl = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+            preview.AddChild(rowControl);
+            rowControls.Add((type, rowControl));
+            rowControl.AddChild(new TextureRect
             {
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 Texture = GD.Load<Texture2D>(
                     $"res://images/atlases/ui_atlas.sprites/map/icons/map_{icon}.tres"),
-                Position = new Vector2(26f, y - 3.5f),
+                Position = new Vector2(26f, -3.5f),
                 Size = new Vector2(35f, 35f),
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
                 MouseFilter = Control.MouseFilterEnum.Ignore,
@@ -242,7 +263,7 @@ internal static class MapPointEncounterPreview
             var label = new Label
             {
                 Text = count.ToString(),
-                Position = new Vector2(54f, y),
+                Position = new Vector2(54f, 0f),
                 Size = new Vector2(36f, 28f),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
@@ -262,10 +283,32 @@ internal static class MapPointEncounterPreview
             label.AddThemeColorOverride("font_shadow_color", new Color(0f, 0f, 0f, 0.063f));
             label.AddThemeConstantOverride("shadow_offset_x", 1);
             label.AddThemeConstantOverride("shadow_offset_y", 1);
-            preview.AddChild(label);
+            rowControl.AddChild(label);
         }
 
-        return preview;
+        var revision = -1;
+        var visibleRows = 0;
+        bool UpdateRows()
+        {
+            if (revision == filter.Revision)
+                return visibleRows > 0;
+
+            revision = filter.Revision;
+            visibleRows = 0;
+            foreach (var (type, control) in rowControls)
+            {
+                control.Visible = filter.Includes(type);
+                if (!control.Visible)
+                    continue;
+                control.Position = new Vector2(0f, verticalPadding + visibleRows * rowSpacing);
+                visibleRows++;
+            }
+            preview.Size = new Vector2(128f, verticalPadding * 2f + visibleRows * rowSpacing);
+            background.Size = preview.Size;
+            return visibleRows > 0;
+        }
+
+        return (preview, UpdateRows);
     }
 
     private readonly record struct EncounterCounts(

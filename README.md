@@ -6,6 +6,8 @@ This Slay the Spire 2 mod generates a preview of encounters available for each p
 
 Hover over a normal map node to see the maximum number of unknown, merchant, treasure, rest, enemy, and elite encounters reachable above that node. The hovered node is excluded from its count.
 
+Click entries in the in-game map legend to select which encounter types the guide shows. A dot marks each selected entry; click it again to deselect it. Multiple types can be selected. With nothing selected, the guide shows all encounter types with nonzero counts. If none of the selected types occur ahead, the guide is hidden. Selections remain while closing and reopening the same map screen and reset when that screen is destroyed. The legend’s existing hover highlights still work.
+
 Each encounter type is maximized independently. For example, the displayed elite maximum and rest maximum may come from different routes after a branch.
 
 Counts appear in gold with a dark outline when they tie for the highest count of that encounter type among all nodes in the same map row. For example, elite counts of 1, 2, 2 highlight both 2s. Comparisons include all branches in that row, regardless of whether they are still reachable from the player's current position. A sole node or a row where every count ties also highlights its nonzero maximums.
@@ -59,7 +61,7 @@ Pathfinder is a code-only informational mod. It does not require Harmony, BaseLi
 
 - [x] Show encounter counts when hovering over a map node
 - [ ] Toggle whether the count of encounter types is always rendered beside each node in the map, or if they are only shown when hovering over a map node
-- [ ] Toggle which encounter types are displayed in the summary (sometimes players just care about elite encounters for example)
+- [x] Toggle which encounter types are displayed in the summary through the map legend
 - [ ] Re-order the encounter types
 - [x] Highlight the highest encounter counts in each map row, including ties
-- [ ] Ability to toggle and re-order the legends from the map view, rather than mod settings menu
+- [x] Toggle encounter types from the map view, rather than a mod settings menu
