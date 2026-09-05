@@ -28,7 +28,7 @@
            Condition="'$(Sts2DataDir)' == '' or !Exists('$(Sts2DataDir)')" />
   </Target>
 
-  <Target Name="CopyToModsFolderOnBuild" AfterTargets="Build">
+  <Target Name="CopyToModsFolderOnBuild" AfterTargets="Build" Condition="'$(InstallMod)' != 'false'">
     <MakeDir Directories="$(ModsPath)Pathfinder" />
     <Copy SourceFiles="$(TargetPath);Pathfinder.json"
           DestinationFolder="$(ModsPath)Pathfinder" />

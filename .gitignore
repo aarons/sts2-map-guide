@@ -1,6 +1,9 @@
 references/
 bin/
 obj/
+workshop/content/
+/archive/
+mod-uploader.log
 .godot/
 
 # Local OS and IDE files

@@ -1,0 +1,9 @@
+{
+  "title": "Pathfinder",
+  "description": "This mod shows the number of available encounters reachable from any given point on the map. It provides a quick way to pick a path that maximizes a certain encounter type, without having to scroll the map up and down.\n\nNumbers are listed in gold when the path includes the maximum available encounters of that type. So if you only care about elite encounters, you can pick any map point that has elite encounters listed in gold and know that you are getting the most available by taking that path.\n\nThe totals are independent of each other - so you could see 3 campsites and 3 elites that are reachable from a point early on, but later have to choose between which one of those you prefer; the branch with the most elites or the one with the most campsites. So there are still some cases where scrolling the map is needed.\n\nThe map legend can be used to filter what is shown in the summary guide.\n\nIt's always nice to hear from people, if you have ideas or feedback please let me know!\n\n────────────────────\n\n本模组会显示从地图上任意节点出发，后续路线中各类遭遇最多可遇到的次数。无需反复上下滚动地图，就能快速选出某类遭遇次数最多的路线。\n\n如果某条路线上的某类遭遇次数达到了可选路线中的最大值，对应数字就会以金色显示。例如，如果你只关心精英战斗，就可以选择任意一个精英数量显示为金色的地图节点，确保沿该路线能遇到尽可能多的精英。\n\n各类遭遇的最大次数是独立计算的。例如，地图前段的某个节点可能显示最多可到达 3 处休息处、遭遇 3 次精英战斗，但后续遇到分岔时，你可能需要在精英最多的路线和休息处最多的路线之间做出选择，无法同时兼得。因此，某些情况下仍需要滚动地图查看具体路线。\n\n你可以点击地图图例，筛选路线摘要中显示的遭遇类型。\n\n欢迎交流！如果你有任何想法或反馈，请随时告诉我！",
+  "visibility": "private",
+  "changeNote": "Initial Workshop release.",
+  "tags": [],
+  "dependencies": [],
+  "contentDescriptors": []
+}

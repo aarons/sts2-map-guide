@@ -1,8 +1,8 @@
 {
   "id": "Pathfinder",
   "name": "Pathfinder",
-  "author": "Aaron",
-  "description": "Shows the maximum encounters available after a map node.",
+  "author": "Laethos",
+  "description": "Shows how many encounters are available when choosing a path on the map.",
   "version": "v0.1.1",
   "min_game_version": "0.107.0",
   "has_pck": false,
