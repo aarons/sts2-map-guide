@@ -3,7 +3,7 @@
 set -euo pipefail
 
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-project_file="$project_dir/Compass.csproj"
+project_file="$project_dir/Pathfinder.csproj"
 
 if ! command -v dotnet >/dev/null 2>&1; then
     echo "Error: the .NET 9 SDK is required, but 'dotnet' was not found." >&2
@@ -19,6 +19,6 @@ if [[ ! "$dotnet_major" =~ ^[0-9]+$ ]] || (( dotnet_major < 9 )); then
     exit 1
 fi
 
-echo "Building and installing Compass..."
+echo "Building and installing Pathfinder..."
 dotnet build "$project_file" --configuration Release "$@"
-echo "Compass installed successfully. Restart Slay the Spire 2 to load it."
+echo "Pathfinder installed successfully. Restart Slay the Spire 2 to load it."

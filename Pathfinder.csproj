@@ -29,8 +29,8 @@
   </Target>
 
   <Target Name="CopyToModsFolderOnBuild" AfterTargets="Build">
-    <MakeDir Directories="$(ModsPath)Compass" />
-    <Copy SourceFiles="$(TargetPath);Compass.json"
-          DestinationFolder="$(ModsPath)Compass" />
+    <MakeDir Directories="$(ModsPath)Pathfinder" />
+    <Copy SourceFiles="$(TargetPath);Pathfinder.json"
+          DestinationFolder="$(ModsPath)Pathfinder" />
   </Target>
 </Project>

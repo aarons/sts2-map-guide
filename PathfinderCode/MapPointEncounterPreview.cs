@@ -5,7 +5,7 @@ using MegaCrit.Sts2.Core.Map;
 using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 
-namespace Compass.CompassCode;
+namespace Pathfinder.PathfinderCode;
 
 internal static class MapPointEncounterPreview
 {
@@ -68,9 +68,17 @@ internal static class MapPointEncounterPreview
 
     private static void AddPreview(NNormalMapPoint mapPoint, ulong instanceId)
     {
-        var counts = CountMaximumEncounters(mapPoint.Point, []);
-        var preview = CreatePreview(counts);
-        preview.Name = $"CompassEncounterPreview{mapPoint.Point.coord.col}_{mapPoint.Point.coord.row}";
+        var countsByPoint = new Dictionary<MapPoint, EncounterCounts>();
+        var counts = CountMaximumEncountersAhead(mapPoint.Point, countsByPoint);
+        var rowMaximums = CountRowMaximums(mapPoint.Point, countsByPoint);
+        var preview = CreatePreview(counts, rowMaximums);
+        if (preview is null)
+        {
+            TrackedPoints.Remove(instanceId);
+            return;
+        }
+
+        preview.Name = $"PathfinderEncounterPreview{mapPoint.Point.coord.col}_{mapPoint.Point.coord.row}";
         mapPoint.AddChild(preview);
         var tree = mapPoint.GetTree();
 
@@ -123,7 +131,42 @@ internal static class MapPointEncounterPreview
         mapPoint.TreeExiting += CleanUp;
     }
 
-    private static EncounterCounts CountMaximumEncounters(
+    private static EncounterCounts CountRowMaximums(
+        MapPoint point,
+        Dictionary<MapPoint, EncounterCounts> countsByPoint)
+    {
+        // Walk the model, not scene nodes: other previews may not be ready yet.
+        // Include every point in this row, even on a different branch.
+        var visited = new HashSet<MapPoint>();
+        var pending = new Stack<MapPoint>();
+        pending.Push(point);
+        var maximums = new EncounterCounts();
+        while (pending.TryPop(out var candidate))
+        {
+            if (!visited.Add(candidate))
+            {
+                continue;
+            }
+
+            if (candidate.coord.row == point.coord.row)
+            {
+                maximums = maximums.Maximum(CountMaximumEncountersAhead(candidate, countsByPoint));
+            }
+
+            foreach (var parent in candidate.parents)
+            {
+                pending.Push(parent);
+            }
+            foreach (var child in candidate.Children)
+            {
+                pending.Push(child);
+            }
+        }
+
+        return maximums;
+    }
+
+    private static EncounterCounts CountMaximumEncountersAhead(
         MapPoint point,
         Dictionary<MapPoint, EncounterCounts> countsByPoint)
     {
@@ -135,20 +178,37 @@ internal static class MapPointEncounterPreview
         var descendantMaximums = new EncounterCounts();
         foreach (var child in point.Children)
         {
+            // Count each reachable child, excluding the point being previewed.
             descendantMaximums = descendantMaximums.Maximum(
-                CountMaximumEncounters(child, countsByPoint));
+                CountMaximumEncountersAhead(child, countsByPoint).Add(child.PointType));
         }
 
-        var counts = descendantMaximums.Add(point.PointType);
-        countsByPoint[point] = counts;
-        return counts;
+        countsByPoint[point] = descendantMaximums;
+        return descendantMaximums;
     }
 
-    private static Control CreatePreview(EncounterCounts counts)
+    private static Control? CreatePreview(EncounterCounts counts, EncounterCounts rowMaximums)
     {
+        (string Icon, int Count, int RowMaximum)[] rows =
+        [
+            ("unknown", counts.Unknown, rowMaximums.Unknown),
+            ("shop", counts.Shop, rowMaximums.Shop),
+            ("chest", counts.Treasure, rowMaximums.Treasure),
+            ("rest", counts.RestSite, rowMaximums.RestSite),
+            ("monster", counts.Monster, rowMaximums.Monster),
+            ("elite", counts.Elite, rowMaximums.Elite),
+        ];
+        rows = Array.FindAll(rows, row => row.Count != 0);
+        if (rows.Length == 0)
+        {
+            return null;
+        }
+
+        const float verticalPadding = 24f;
+        const float rowSpacing = 32f;
         var preview = new Control
         {
-            Size = new Vector2(128f, 240f),
+            Size = new Vector2(128f, verticalPadding * 2f + rows.Length * rowSpacing),
             MouseFilter = Control.MouseFilterEnum.Ignore,
             Visible = false,
             ZIndex = 20,
@@ -165,19 +225,10 @@ internal static class MapPointEncounterPreview
         });
 
         var font = GD.Load<Font>("res://themes/kreon_bold_glyph_space_one.tres");
-        (string Icon, int Count)[] rows =
-        [
-            ("unknown", counts.Unknown),
-            ("shop", counts.Shop),
-            ("chest", counts.Treasure),
-            ("rest", counts.RestSite),
-            ("monster", counts.Monster),
-            ("elite", counts.Elite),
-        ];
         for (var i = 0; i < rows.Length; i++)
         {
-            var (icon, count) = rows[i];
-            var y = 24f + i * 32f;
+            var (icon, count, rowMaximum) = rows[i];
+            var y = verticalPadding + i * rowSpacing;
             preview.AddChild(new TextureRect
             {
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
@@ -193,13 +244,21 @@ internal static class MapPointEncounterPreview
                 Text = count.ToString(),
                 Position = new Vector2(54f, y),
                 Size = new Vector2(36f, 28f),
-                HorizontalAlignment = HorizontalAlignment.Right,
+                HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
                 MouseFilter = Control.MouseFilterEnum.Ignore,
             };
             label.AddThemeFontOverride("font", font);
             label.AddThemeFontSizeOverride("font_size", 24);
-            label.AddThemeColorOverride("font_color", new Color("294667"));
+            var isRowMaximum = count == rowMaximum;
+            label.AddThemeColorOverride("font_color",
+                isRowMaximum ? new Color("FFD36A") : new Color("294667"));
+            if (isRowMaximum)
+            {
+                // Keep gold readable against the light parchment background.
+                label.AddThemeColorOverride("font_outline_color", new Color("594019"));
+                label.AddThemeConstantOverride("outline_size", 4);
+            }
             label.AddThemeColorOverride("font_shadow_color", new Color(0f, 0f, 0f, 0.063f));
             label.AddThemeConstantOverride("shadow_offset_x", 1);
             label.AddThemeConstantOverride("shadow_offset_y", 1);

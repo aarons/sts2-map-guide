@@ -1,8 +1,8 @@
 {
-  "id": "Compass",
-  "name": "Compass",
+  "id": "Pathfinder",
+  "name": "Pathfinder",
   "author": "Aaron",
-  "description": "Shows the maximum encounters available beyond a map node.",
+  "description": "Shows the maximum encounters available after a map node.",
   "version": "v0.1.1",
   "min_game_version": "0.107.0",
   "has_pck": false,
