@@ -4,7 +4,7 @@ using MegaCrit.Sts2.Core.Map;
 using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 
-namespace Pathfinder.PathfinderCode;
+namespace MapGuide.MapGuideCode;
 
 internal sealed class MapLegendEncounterFilter
 {
@@ -84,7 +84,7 @@ internal sealed class MapLegendEncounterFilter
             filter = For(item);
             marker = new Label
             {
-                Name = "PathfinderSelected",
+                Name = "MapGuideSelected",
                 Text = "•",
                 Position = new Vector2(-18f, 0f),
                 MouseFilter = Control.MouseFilterEnum.Ignore,

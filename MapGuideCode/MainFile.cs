@@ -1,12 +1,12 @@
 using Godot;
 using MegaCrit.Sts2.Core.Modding;
 
-namespace Pathfinder.PathfinderCode;
+namespace MapGuide.MapGuideCode;
 
 [ModInitializer(nameof(Initialize))]
 public static class MainFile
 {
-    public const string ModId = "Pathfinder";
+    public const string ModId = "MapGuide";
 
     public static void Initialize()
     {

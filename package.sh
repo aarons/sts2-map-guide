@@ -23,16 +23,16 @@ if [[ ! "$dotnet_major" =~ ^[0-9]+$ ]] || (( dotnet_major < 9 )); then
     exit 1
 fi
 
-build_dir="$(mktemp -d "${TMPDIR:-/tmp}/pathfinder-package.XXXXXX")"
+build_dir="$(mktemp -d "${TMPDIR:-/tmp}/map-guide-package.XXXXXX")"
 trap 'rm -rf -- "$build_dir"' EXIT
 
-echo "Building Pathfinder for Steam Workshop..."
-dotnet build "$project_dir/Pathfinder.csproj" "$@" \
+echo "Building Map Guide for Steam Workshop..."
+dotnet build "$project_dir/MapGuide.csproj" "$@" \
     --configuration Release --output "$build_dir" -p:InstallMod=false
 
 # Stage only the runtime files. Keep the previous package if building fails.
 mkdir "$build_dir/content"
-cp "$build_dir/Pathfinder.dll" "$project_dir/Pathfinder.json" "$build_dir/content/"
+cp "$build_dir/MapGuide.dll" "$project_dir/MapGuide.json" "$build_dir/content/"
 
 # Archive both the previous package and the new build before replacing content.
 python3 - "$project_dir/archive" "$workspace_dir/content" "$build_dir/content" <<'PY'
@@ -47,15 +47,15 @@ archive_dir.mkdir(exist_ok=True)
 for content_dir in map(Path, sys.argv[2:]):
     if not content_dir.exists():
         continue
-    version = json.loads((content_dir / "Pathfinder.json").read_text())["version"]
+    version = json.loads((content_dir / "MapGuide.json").read_text())["version"]
     if not isinstance(version, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*", version):
-        raise SystemExit(f"Invalid archive version in {content_dir / 'Pathfinder.json'}")
+        raise SystemExit(f"Invalid archive version in {content_dir / 'MapGuide.json'}")
     files = {name: (content_dir / name).read_bytes()
-             for name in ("Pathfinder.dll", "Pathfinder.json")}
+             for name in ("MapGuide.dll", "MapGuide.json")}
     number = 1
     while True:
         suffix = "" if number == 1 else f"-{number}"
-        destination = archive_dir / f"Pathfinder-{version}{suffix}.zip"
+        destination = archive_dir / f"MapGuide-{version}{suffix}.zip"
         try:
             archive = ZipFile(destination, "x", compression=ZIP_DEFLATED)
         except FileExistsError:

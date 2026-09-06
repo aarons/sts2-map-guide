@@ -8,6 +8,11 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <LocalModDir>$([System.IO.Path]::Combine('$(ModsPath)', 'MapGuide'))</LocalModDir>
+    <LegacyLocalModDir>$([System.IO.Path]::Combine('$(ModsPath)', 'Pathfinder'))</LegacyLocalModDir>
+  </PropertyGroup>
+
   <ItemGroup Condition="Exists('$(Sts2DataDir)')">
     <Reference Include="GodotSharp">
       <HintPath>$(Sts2DataDir)/GodotSharp.dll</HintPath>
@@ -29,8 +34,14 @@
   </Target>
 
   <Target Name="CopyToModsFolderOnBuild" AfterTargets="Build" Condition="'$(InstallMod)' != 'false'">
-    <MakeDir Directories="$(ModsPath)Pathfinder" />
-    <Copy SourceFiles="$(TargetPath);Pathfinder.json"
-          DestinationFolder="$(ModsPath)Pathfinder" />
+    <MakeDir Directories="$(LocalModDir)" />
+    <Copy SourceFiles="$(TargetPath);MapGuide.json"
+          DestinationFolder="$(LocalModDir)" />
+  </Target>
+
+  <Target Name="UninstallMod">
+    <Error Text="ModsPath must not be empty." Condition="'$(ModsPath)' == ''" />
+    <Message Text="Removing local development mods: $(LocalModDir) and $(LegacyLocalModDir)" Importance="high" />
+    <RemoveDir Directories="$(LocalModDir);$(LegacyLocalModDir)" />
   </Target>
 </Project>

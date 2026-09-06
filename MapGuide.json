@@ -1,6 +1,6 @@
 {
-  "id": "Pathfinder",
-  "name": "Pathfinder",
+  "id": "MapGuide",
+  "name": "Map Guide",
   "author": "Laethos",
   "description": "Shows how many encounters are available when choosing a path on the map.",
   "version": "v0.1.1",

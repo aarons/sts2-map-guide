@@ -5,7 +5,7 @@ using MegaCrit.Sts2.Core.Map;
 using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 
-namespace Pathfinder.PathfinderCode;
+namespace MapGuide.MapGuideCode;
 
 internal static class MapPointEncounterPreview
 {
@@ -84,7 +84,7 @@ internal static class MapPointEncounterPreview
 
         var (preview, updateRows) = result.Value;
         var focused = false;
-        preview.Name = $"PathfinderEncounterPreview{mapPoint.Point.coord.col}_{mapPoint.Point.coord.row}";
+        preview.Name = $"MapGuideEncounterPreview{mapPoint.Point.coord.col}_{mapPoint.Point.coord.row}";
         mapPoint.AddChild(preview);
         var tree = mapPoint.GetTree();
 
