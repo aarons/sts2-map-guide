@@ -5,6 +5,9 @@ set -euo pipefail
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 workspace_dir="$project_dir/workshop"
 
+# Keep Finder metadata out of the Workshop preview images.
+rm -f -- "$workspace_dir/previews/.DS_Store"
+
 if ! command -v python3 >/dev/null 2>&1; then
     echo "Error: Python 3 is required to create versioned ZIP archives." >&2
     exit 1

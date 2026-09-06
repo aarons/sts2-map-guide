@@ -20,6 +20,9 @@ for arg in "$@"; do
     esac
 done
 
+# Keep Finder metadata out of the Workshop preview images.
+rm -f -- "$project_dir/workshop/previews/.DS_Store"
+
 if ! command -v dotnet >/dev/null 2>&1; then
     echo "Error: the .NET 9 SDK is required, but 'dotnet' was not found." >&2
     echo "Install it from https://dotnet.microsoft.com/download/dotnet/9.0" >&2

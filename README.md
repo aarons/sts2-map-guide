@@ -94,7 +94,19 @@ Each successful package build replaces only `workshop/content/`. Listing metadat
 
 Packaging saves the previous package and the new build in the root `archive/` folder before replacing `workshop/content/`. ZIP names use the version from each package's `MapGuide.json`, for example `archive/MapGuide-v0.1.1.zip`. Each ZIP contains `MapGuide.dll` and `MapGuide.json`. Identical packages reuse their existing archive; different builds with the same version get numbered suffixes (`MapGuide-v0.1.1-2.zip`, and so on) so earlier builds are never overwritten. The entire `archive/` folder is excluded from Git.
 
-Use [Mega Crit's official uploader](https://github.com/megacrit/sts2-mod-uploader) with this workspace when ready. For example, from the uploader directory on macOS:
+To release from macOS ARM64, place the entire extracted [Mega Crit uploader](https://github.com/megacrit/sts2-mod-uploader) folder at `references/ModUploader-osx-arm64/`, including `ModUploader`, `libsteam_api.dylib`, and `steam_appid.txt`. The `references/` directory is ignored by Git; no system PATH installation is needed.
+
+With Steam running and signed in to the publishing account, run from this project:
+
+```sh
+./release.sh
+```
+
+This checks for the uploader and `workshop/image.png`, runs `package.sh`, and uploads only after packaging succeeds. It uses the visibility in `workshop/workshop.json` (currently `private`) and preserves `workshop/mod_id.txt` for updates. Build overrides can be passed through, for example `./release.sh -p:Sts2Path="/path/to/Slay the Spire 2"`. Use `./package.sh` alone when you only want to build without uploading. Uploader logs are written to `references/ModUploader-osx-arm64/mod-uploader.log`.
+
+The install, package, and release scripts remove Finder's hidden `workshop/previews/.DS_Store`, because the uploader treats every file in `previews/` as an image. Keep only preview images in that folder. Removing a previously uploaded preview file locally removes it from the listing on the next upload.
+
+For a manual upload, run from the uploader directory on macOS:
 
 ```sh
 ./ModUploader upload -w /absolute/path/to/your-checkout/workshop
