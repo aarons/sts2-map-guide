@@ -1,3 +1,16 @@
+**Status**
+
+• Implemented the first pass:
+
+  - Separate English and Chinese Workshop translation files.
+  - Shared catalog limiting support to the 14 in-game languages.
+  - Independent C# validation/dry-run command, called by release.sh before packaging.
+  - Documentation of the remaining work.
+
+Both builds and all 8 tests pass.
+
+---
+
 **Steam Workshop listing localization research — September 9, 2026**
 
 Automatic localized title and description updates are supported by Steam. For Map Guide, the recommended approach is a separate C# command using Steamworks.NET, alongside the existing content uploader. This research establishes API and local-library support; it does not establish a successful live upload.
