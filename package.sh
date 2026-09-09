@@ -13,6 +13,8 @@ if ! command -v python3 >/dev/null 2>&1; then
     exit 1
 fi
 
+python3 "$project_dir/scripts/validate_localization.py"
+
 if ! command -v dotnet >/dev/null 2>&1; then
     echo "Error: the .NET 9 SDK is required, but 'dotnet' was not found." >&2
     echo "Install it from https://dotnet.microsoft.com/download/dotnet/9.0" >&2

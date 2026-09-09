@@ -30,7 +30,19 @@ The settings menu follows the game's language setting, including language change
 
 Player-facing settings text lives in UTF-8 JSON files under `localization/`, named with the game's language codes: `deu`, `eng`, `esp`, `fra`, `ita`, `jpn`, `kor`, `pol`, `ptb`, `rus`, `spa`, `tha`, `tur`, and `zhs`. Both Spanish variants currently share the same wording. Each file maps the same stable keys (such as `settings.done`) to translated text. The title key is shared by the menu heading, window title, and gear tooltip.
 
-To change wording, edit the corresponding value. To add a setting, add its keys to each translation file and look them up in `RefreshLocalization` in `MapGuideSettingsMenu.cs`. To add another language, copy `eng.json` to a file named with the game's language code and translate the values without changing the keys. New JSON files are automatically embedded in `MapGuide.dll` when built; no extra installed files or `.pck` are needed. Rebuild and restart the game to load translation edits.
+During development, update `localization/eng.json` as the authoritative wording. To add a setting, add its English keys and look them up in `RefreshLocalization` in `MapGuideSettingsMenu.cs`. Once behavior and English wording are tested, update the other locales:
+
+```sh
+./update-localizations.sh
+# Optional context to help interpret this release's wording changes:
+./update-localizations.sh --context "Zero counts now respect the selected encounter types."
+```
+
+This requires Python 3 and an installed, authenticated [Codex CLI](https://learn.chatgpt.com/docs/non-interactive-mode). The script runs `codex exec` sequentially in a fresh session for each non-English JSON file, using your configured model (or `--model MODEL`) and the workspace-write sandbox. Each prompt supplies a mod overview, points to the README, implementation, and English Git history, and asks Codex to review all values against current English, including wording changes that leave keys unchanged. Each run is instructed to edit only its target locale and preserve good existing translations.
+
+The script finishes by running the validator below. Codex or validation failures return a nonzero exit status; edits already made remain available for review and a rerun. Review `git diff -- localization/` and check the translations in-game before running `./package.sh` or `./release.sh`. Matching keys checks completeness, not translation quality or whether wording is current. Translation generation is an explicit release-preparation step; packaging and release run validation automatically without invoking Codex.
+
+To add another language, copy `eng.json` to a file named with the game's language code and translate the values without changing the keys. New JSON files are automatically embedded in `MapGuide.dll` when built; no extra installed files or `.pck` are needed. Rebuild and restart the game to load translation edits.
 
 Run the translation check before building:
 
