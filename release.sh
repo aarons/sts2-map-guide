@@ -9,6 +9,7 @@ uploader_dir="$project_dir/references/ModUploader-osx-arm64"
 if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
     echo "Usage: ./release.sh [MSBuild arguments]"
     echo "Build a Release package and upload it to Steam Workshop."
+    echo "Validates local Workshop translations first; localized uploads are not enabled yet."
     echo "Uses workshop/workshop.json visibility and workshop/mod_id.txt when present."
     echo "Steam must be running and signed in to the publishing account."
     exit 0
@@ -24,6 +25,15 @@ if [[ ! -f "$workspace_dir/image.png" ]]; then
     echo "Error: add workshop/image.png (PNG, less than 1 MB) before releasing." >&2
     exit 1
 fi
+
+if ! command -v dotnet >/dev/null 2>&1; then
+    echo "Error: the .NET 9 SDK is required, but 'dotnet' was not found." >&2
+    exit 1
+fi
+
+# Offline preflight only until the Steam localization update path is implemented.
+dotnet run --project "$project_dir/tools/WorkshopLocalization/WorkshopLocalization.csproj" \
+    --configuration Release -- validate --workspace "$workspace_dir"
 
 "$project_dir/package.sh" "$@"
 

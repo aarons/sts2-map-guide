@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <Compile Remove="references/**/*.cs" />
+    <Compile Remove="tools/**/*.cs" />
     <EmbeddedResource Include="localization/*.json" LogicalName="MapGuide.Localization.%(Filename).json" />
   </ItemGroup>
 

@@ -48,7 +48,12 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(sys.argv[1]) / "scripts"))
 import json
-from validate_localization import unique_keys
+from validate_localization import unique_keys, supported_languages
+
+supported = supported_languages()
+extra = {p.stem for p in (Path(sys.argv[1]) / "localization").glob("*.json")} - supported.keys()
+if extra:
+    raise SystemExit(f"Error: unsupported game locales: {sorted(extra)}")
 
 path = Path(sys.argv[1]) / "localization/eng.json"
 table = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
@@ -58,8 +63,15 @@ if not isinstance(table, dict) or not table or any(
     raise SystemExit("Error: eng.json must be a nonempty object of nonempty strings.")
 PY
 
-for file in "$project_dir"/localization/*.json; do
-    language="$(basename "$file" .json)"
+languages="$(python3 - "$project_dir" <<'PY'
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(sys.argv[1]) / "scripts"))
+from validate_localization import supported_languages
+print("\n".join(sorted(supported_languages())))
+PY
+)"
+while IFS= read -r language; do
     [[ "$language" == eng ]] && continue
     echo "Updating localization/$language.json..."
     if ! codex "${codex_args[@]}" - <<EOF
@@ -73,12 +85,14 @@ maximized independently. Legend selections filter encounter types; settings
 control whether zero counts are hidden or shown. Text appears in a compact
 settings menu, buttons, and tooltips, so use concise, natural game UI wording.
 
-Read English and this locale's existing translations. Review ALL values, even
+Read English and this locale's existing translations (create the file if missing). Review ALL values, even
 when the keys have not changed. Preserve correct translations and established
 terminology. Translate additions and changed meanings; remove obsolete keys.
 Match English's key order, preserve placeholders, markup and escape sequences,
 and write a UTF-8 JSON object with nonempty string values and no duplicate keys.
 Use the existing locale's regional conventions, including for Spanish variants.
+supported-languages.json maps game codes to Steam language names: esp is Latin
+American Spanish (latam), and spa is Castilian Spanish (spanish).
 
 For context, read README.md (Settings and Map Terminology),
 MapGuideCode/MapGuideSettingsMenu.cs (labels and tooltips),
@@ -101,7 +115,7 @@ EOF
         echo "Error: Codex failed for $language; review partial edits before rerunning." >&2
         exit 1
     fi
-done
+done <<< "$languages"
 
 python3 "$project_dir/scripts/validate_localization.py"
 echo "Localizations updated and validated. Review git diff -- localization/ before packaging."

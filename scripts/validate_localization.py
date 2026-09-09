@@ -6,13 +6,6 @@ import re
 import sys
 
 
-# Language codes present in the game's localization resources.
-SUPPORTED_LANGUAGES = {
-    "deu", "eng", "esp", "fra", "ita", "jpn", "kor",
-    "pol", "ptb", "rus", "spa", "tha", "tur", "zhs",
-}
-
-
 def unique_keys(pairs):
     result = {}
     for key, value in pairs:
@@ -20,6 +13,18 @@ def unique_keys(pairs):
             raise ValueError(f"duplicate key: {key}")
         result[key] = value
     return result
+
+
+def supported_languages():
+    path = Path(__file__).resolve().parents[1] / "supported-languages.json"
+    catalog = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
+    if not isinstance(catalog, dict) or len(catalog) != 14 or any(
+        not re.fullmatch(r"[a-z]{3}", game)
+        or not isinstance(steam, str) or not re.fullmatch(r"[a-z]+", steam)
+        for game, steam in catalog.items()
+    ) or len(set(catalog.values())) != 14 or catalog.get("eng") != "english":
+        raise ValueError("supported-languages.json must map the 14 game locales to unique Steam codes")
+    return catalog
 
 
 def validate():
@@ -36,9 +41,12 @@ def validate():
 
     if "eng" not in translations:
         raise ValueError("eng.json is required for fallback text")
-    missing_languages = SUPPORTED_LANGUAGES - translations.keys()
-    if missing_languages:
-        raise ValueError(f"Missing supported languages: {sorted(missing_languages)}")
+    supported = supported_languages()
+    missing_languages = supported.keys() - translations.keys()
+    extra_languages = translations.keys() - supported.keys()
+    if missing_languages or extra_languages:
+        raise ValueError(f"Languages: missing {sorted(missing_languages)}, "
+                         f"unsupported {sorted(extra_languages)}")
     expected = set(translations["eng"])
     for language, table in translations.items():
         missing, extra = expected - table.keys(), table.keys() - expected
