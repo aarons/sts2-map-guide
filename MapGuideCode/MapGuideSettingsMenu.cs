@@ -57,10 +57,10 @@ internal static class MapGuideSettingsMenu
         gear.AddThemeConstantOverride("icon_max_width", 34);
         legend.AddChild(gear);
         gear.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
-        gear.OffsetLeft = -94;
-        gear.OffsetTop = -96;
-        gear.OffsetRight = -46;
-        gear.OffsetBottom = -48;
+        gear.OffsetLeft = -100;
+        gear.OffsetTop = -102;
+        gear.OffsetRight = -52;
+        gear.OffsetBottom = -54;
 
         var popup = new PopupPanel
         {
@@ -141,10 +141,25 @@ internal static class MapGuideSettingsMenu
                 popup.Hide();
             }
         };
+        var restoreGearFocus = false;
+        gear.GuiInput += input =>
+        {
+            if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+                restoreGearFocus = false;
+            else if (input.IsActionPressed("ui_accept"))
+                restoreGearFocus = true;
+        };
         popup.PopupHide += () =>
         {
-            if (gear.IsInsideTree() && gear.IsVisibleInTree())
+            if (!gear.IsInsideTree() || !gear.IsVisibleInTree())
+                return;
+
+            // Mouse users need the normal state back so hovering remains visible.
+            // Restore navigation focus only when it was used to open the menu.
+            if (restoreGearFocus)
                 gear.GrabFocus();
+            else
+                gear.ReleaseFocus();
         };
         gear.Pressed += () =>
         {
@@ -203,7 +218,7 @@ internal static class MapGuideSettingsMenu
 
     private static void StyleGearButton(Button button)
     {
-        // Keep the click target and keyboard focus without drawing a surrounding box.
+        // Match the map's icon-only hover treatment without adding a frame.
         foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })
             button.AddThemeStyleboxOverride(state, new StyleBoxEmpty
             {
@@ -212,11 +227,30 @@ internal static class MapGuideSettingsMenu
             });
 
         button.AddThemeColorOverride("icon_normal_color", new Color("283642"));
-        button.AddThemeColorOverride("icon_hover_color", new Color("364956"));
-        button.AddThemeColorOverride("icon_focus_color", new Color("364956"));
-        button.AddThemeColorOverride("icon_pressed_color", new Color("202B35"));
-        button.AddThemeColorOverride("icon_hover_pressed_color", new Color("202B35"));
+        button.AddThemeColorOverride("icon_hover_color", new Color("506B7D"));
+        button.AddThemeColorOverride("icon_focus_color", new Color("506B7D"));
+        button.AddThemeColorOverride("icon_pressed_color", new Color("364956"));
+        button.AddThemeColorOverride("icon_hover_pressed_color", new Color("364956"));
         button.AddThemeColorOverride("icon_disabled_color", new Color("647079"));
+
+        Tween? hoverTween = null;
+        var hovered = false;
+        void RefreshScale()
+        {
+            hoverTween?.Kill();
+            button.PivotOffset = button.Size / 2;
+            hoverTween = button.CreateTween();
+            hoverTween.TweenProperty(button, "scale",
+                    Vector2.One * (hovered || button.HasFocus() ? 1.1f : 1f), 0.1)
+                .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+        }
+
+        button.Resized += () => button.PivotOffset = button.Size / 2;
+        button.MouseEntered += () => { hovered = true; RefreshScale(); };
+        button.MouseExited += () => { hovered = false; RefreshScale(); };
+        button.FocusEntered += RefreshScale;
+        button.FocusExited += RefreshScale;
+        button.TreeExiting += () => hoverTween?.Kill();
     }
 
     private static void StyleButton(Button button)
