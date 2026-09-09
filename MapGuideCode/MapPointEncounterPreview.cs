@@ -19,6 +19,10 @@ internal static class MapPointEncounterPreview
 
     private static void OnNodeAdded(Node node)
     {
+        if (node is NMapScreen screen)
+        {
+            MapGuideSettingsMenu.Track(screen);
+        }
         if (node is NMapLegendItem legendItem)
         {
             MapLegendEncounterFilter.Track(legendItem);
@@ -76,13 +80,7 @@ internal static class MapPointEncounterPreview
         var counts = CountMaximumEncountersFrom(mapPoint.Point, countsByPoint);
         var rowMaximums = CountRowMaximums(mapPoint.Point, countsByPoint);
         var result = CreatePreview(counts, rowMaximums, MapLegendEncounterFilter.For(mapPoint));
-        if (result is null)
-        {
-            TrackedPoints.Remove(instanceId);
-            return;
-        }
-
-        var (preview, updateRows) = result.Value;
+        var (preview, updateRows) = result;
         var focused = false;
         preview.Name = $"MapGuideEncounterPreview{mapPoint.Point.coord.col}_{mapPoint.Point.coord.row}";
         mapPoint.AddChild(preview);
@@ -204,8 +202,18 @@ internal static class MapPointEncounterPreview
         return counts;
     }
 
-    private static (Control Root, Func<bool> UpdateRows)? CreatePreview(
-        EncounterCounts counts, EncounterCounts rowMaximums, MapLegendEncounterFilter filter)
+    internal static Control CreateIllustration(bool showZeroes)
+    {
+        var counts = new EncounterCounts(2, 0, 0, 1, 3, 0);
+        var (preview, updateRows) = CreatePreview(counts, new EncounterCounts(3, 1, 1, 2, 4, 1),
+            new MapLegendEncounterFilter(), showZeroes);
+        preview.Visible = updateRows();
+        return preview;
+    }
+
+    private static (Control Root, Func<bool> UpdateRows) CreatePreview(
+        EncounterCounts counts, EncounterCounts rowMaximums, MapLegendEncounterFilter filter,
+        bool? showZeroesOverride = null)
     {
         (MapPointType Type, string Icon, int Count, int RowMaximum)[] rows =
         [
@@ -216,12 +224,6 @@ internal static class MapPointEncounterPreview
             (MapPointType.Monster, "monster", counts.Monster, rowMaximums.Monster),
             (MapPointType.Elite, "elite", counts.Elite, rowMaximums.Elite),
         ];
-        rows = Array.FindAll(rows, row => row.Count != 0);
-        if (rows.Length == 0)
-        {
-            return null;
-        }
-
         const float verticalPadding = 24f;
         const float rowSpacing = 32f;
         var preview = new Control
@@ -243,14 +245,14 @@ internal static class MapPointEncounterPreview
         };
         preview.AddChild(background);
 
-        var rowControls = new List<(MapPointType Type, Control Control)>();
+        var rowControls = new List<(MapPointType Type, int Count, Control Control)>();
         var font = GD.Load<Font>("res://themes/kreon_bold_glyph_space_one.tres");
         for (var i = 0; i < rows.Length; i++)
         {
             var (type, icon, count, rowMaximum) = rows[i];
             var rowControl = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
             preview.AddChild(rowControl);
-            rowControls.Add((type, rowControl));
+            rowControls.Add((type, count, rowControl));
             rowControl.AddChild(new TextureRect
             {
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
@@ -272,7 +274,7 @@ internal static class MapPointEncounterPreview
             };
             label.AddThemeFontOverride("font", font);
             label.AddThemeFontSizeOverride("font_size", 24);
-            var isRowMaximum = count == rowMaximum;
+            var isRowMaximum = count > 0 && count == rowMaximum;
             label.AddThemeColorOverride("font_color",
                 isRowMaximum ? new Color("FFD36A") : new Color("294667"));
             if (isRowMaximum)
@@ -288,17 +290,20 @@ internal static class MapPointEncounterPreview
         }
 
         var revision = -1;
+        var previousShowZeroes = false;
         var visibleRows = 0;
         bool UpdateRows()
         {
-            if (revision == filter.Revision)
+            var showZeroes = showZeroesOverride ?? MapGuideSettings.ShowZeroes;
+            if (revision == filter.Revision && previousShowZeroes == showZeroes)
                 return visibleRows > 0;
 
             revision = filter.Revision;
+            previousShowZeroes = showZeroes;
             visibleRows = 0;
-            foreach (var (type, control) in rowControls)
+            foreach (var (type, count, control) in rowControls)
             {
-                control.Visible = filter.Includes(type);
+                control.Visible = filter.Includes(type) && (showZeroes || count != 0);
                 if (!control.Visible)
                     continue;
                 control.Position = new Vector2(0f, verticalPadding + visibleRows * rowSpacing);

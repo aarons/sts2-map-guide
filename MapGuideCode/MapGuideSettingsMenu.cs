@@ -1,0 +1,247 @@
+using System.Collections.Generic;
+using Godot;
+using MegaCrit.Sts2.Core.Nodes.Screens.Map;
+
+namespace MapGuide.MapGuideCode;
+
+internal static class MapGuideSettingsMenu
+{
+    private static readonly HashSet<ulong> TrackedScreens = [];
+    private static readonly Vector2I MenuSize = new(720, 640);
+
+    public static void Track(NMapScreen screen)
+    {
+        var id = screen.GetInstanceId();
+        if (!TrackedScreens.Add(id))
+            return;
+
+        void OnReady()
+        {
+            screen.Ready -= OnReady;
+            Attach(screen);
+        }
+
+        void CleanUp()
+        {
+            screen.Ready -= OnReady;
+            screen.TreeExiting -= CleanUp;
+            TrackedScreens.Remove(id);
+        }
+
+        screen.TreeExiting += CleanUp;
+        if (screen.IsNodeReady())
+            OnReady();
+        else
+            screen.Ready += OnReady;
+    }
+
+    private static void Attach(NMapScreen screen)
+    {
+        var legend = screen.GetNodeOrNull<Control>("MapLegend");
+        if (legend is null)
+        {
+            GD.PushWarning($"[{MainFile.ModId}] Map legend not found; settings button unavailable.");
+            return;
+        }
+
+        var gear = new Button
+        {
+            Name = "MapGuideSettingsButton",
+            TooltipText = "Map Guide settings",
+            Icon = GD.Load<Texture2D>("res://images/atlases/ui_atlas.sprites/top_bar/top_bar_settings.tres"),
+            ExpandIcon = true,
+            MouseFilter = Control.MouseFilterEnum.Stop,
+            FocusMode = Control.FocusModeEnum.All,
+        };
+        StyleGearButton(gear);
+        gear.AddThemeConstantOverride("icon_max_width", 34);
+        legend.AddChild(gear);
+        gear.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
+        gear.OffsetLeft = -94;
+        gear.OffsetTop = -96;
+        gear.OffsetRight = -46;
+        gear.OffsetBottom = -48;
+
+        var popup = new PopupPanel
+        {
+            Name = "MapGuideSettings",
+            Title = "Map Guide settings",
+            Exclusive = true,
+            Transient = true,
+            Unresizable = true,
+            ContentScaleSize = MenuSize,
+            ContentScaleMode = Window.ContentScaleModeEnum.CanvasItems,
+        };
+        screen.AddChild(popup);
+
+        var panel = new Panel
+        {
+            Size = MenuSize,
+            Theme = new Theme
+            {
+                DefaultFont = GD.Load<Font>("res://themes/kreon_bold_glyph_space_one.tres"),
+                DefaultFontSize = 22,
+            },
+        };
+        panel.AddThemeStyleboxOverride("panel", Box("202B35", "BFA16C", 2));
+        popup.AddChild(panel);
+        panel.AddChild(Text("Map Guide Settings", 32, 26, 36));
+
+        // New options can be appended to this list without changing the popup's layout.
+        var scroll = new ScrollContainer
+        {
+            Position = new Vector2(32, 120),
+            Size = new Vector2(656, 410),
+            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+        };
+        panel.AddChild(scroll);
+        var options = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        options.AddThemeConstantOverride("separation", 12);
+        scroll.AddChild(options);
+        options.AddChild(Text("Zero counts", 0, 0, 26));
+        var choices = new HBoxContainer();
+        choices.AddThemeConstantOverride("separation", 16);
+        options.AddChild(choices);
+
+        var group = new ButtonGroup();
+        var hide = Choice("Hide zeroes", false, group);
+        var show = Choice("Show zeroes", true, group);
+        choices.AddChild(hide);
+        choices.AddChild(show);
+        var done = new Button
+        {
+            Text = "Done",
+            Position = new Vector2(552, 578),
+            Size = new Vector2(136, 42),
+        };
+        StyleButton(done);
+        panel.AddChild(done);
+
+        void Refresh()
+        {
+            hide.SetPressedNoSignal(!MapGuideSettings.ShowZeroes);
+            show.SetPressedNoSignal(MapGuideSettings.ShowZeroes);
+        }
+
+        void Select(bool showZeroes)
+        {
+            MapGuideSettings.SetShowZeroes(showZeroes);
+            Refresh();
+        }
+
+        hide.Pressed += () => Select(false);
+        show.Pressed += () => Select(true);
+        done.Pressed += popup.Hide;
+        popup.CloseRequested += popup.Hide;
+        popup.WindowInput += input =>
+        {
+            if (input.IsActionPressed("ui_cancel") || input is InputEventKey { Pressed: true, Keycode: Key.Escape })
+            {
+                popup.SetInputAsHandled();
+                popup.Hide();
+            }
+        };
+        popup.PopupHide += () =>
+        {
+            if (gear.IsInsideTree() && gear.IsVisibleInTree())
+                gear.GrabFocus();
+        };
+        gear.Pressed += () =>
+        {
+            Refresh();
+            var scale = screen.GetGlobalTransformWithCanvas().Scale.X;
+            var available = screen.GetViewportRect().Size - new Vector2(32, 32);
+            scale = Mathf.Min(scale, Mathf.Min(available.X / MenuSize.X, available.Y / MenuSize.Y));
+            popup.PopupCentered(new Vector2I((int)(MenuSize.X * scale), (int)(MenuSize.Y * scale)));
+            (MapGuideSettings.ShowZeroes ? show : hide).GrabFocus();
+        };
+
+        void OnVisibilityChanged()
+        {
+            if (!screen.IsVisibleInTree())
+                popup.Hide();
+        }
+        screen.VisibilityChanged += OnVisibilityChanged;
+        screen.TreeExiting += () => screen.VisibilityChanged -= OnVisibilityChanged;
+    }
+
+    private static Button Choice(string title, bool showZeroes, ButtonGroup group)
+    {
+        var button = new Button
+        {
+            CustomMinimumSize = new Vector2(310, 316),
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+            ToggleMode = true,
+            ButtonGroup = group,
+            TooltipText = showZeroes
+                ? "Show zeroes for encounters missing from this path."
+                : "Hide encounters missing from this path.",
+        };
+        StyleButton(button);
+        var heading = Text(title, 0, 14, 24);
+        heading.Size = new Vector2(310, 34);
+        heading.HorizontalAlignment = HorizontalAlignment.Center;
+        button.AddChild(heading);
+        var illustration = MapPointEncounterPreview.CreateIllustration(showZeroes);
+        illustration.Position = new Vector2(91, 60);
+        button.AddChild(illustration);
+        return button;
+    }
+
+    private static Label Text(string text, float x, float y, int size, string color = "F4E5C7")
+    {
+        var label = new Label
+        {
+            Text = text,
+            Position = new Vector2(x, y),
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        label.AddThemeFontSizeOverride("font_size", size);
+        label.AddThemeColorOverride("font_color", new Color(color));
+        return label;
+    }
+
+    private static void StyleGearButton(Button button)
+    {
+        // Keep the click target and keyboard focus without drawing a surrounding box.
+        foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })
+            button.AddThemeStyleboxOverride(state, new StyleBoxEmpty
+            {
+                ContentMarginLeft = 8, ContentMarginRight = 8,
+                ContentMarginTop = 8, ContentMarginBottom = 8,
+            });
+
+        button.AddThemeColorOverride("icon_normal_color", new Color("283642"));
+        button.AddThemeColorOverride("icon_hover_color", new Color("364956"));
+        button.AddThemeColorOverride("icon_focus_color", new Color("364956"));
+        button.AddThemeColorOverride("icon_pressed_color", new Color("202B35"));
+        button.AddThemeColorOverride("icon_hover_pressed_color", new Color("202B35"));
+        button.AddThemeColorOverride("icon_disabled_color", new Color("647079"));
+    }
+
+    private static void StyleButton(Button button)
+    {
+        button.AddThemeStyleboxOverride("normal", Box("283642", "647079", 1));
+        button.AddThemeStyleboxOverride("hover", Box("364956", "DCC18A", 2));
+        button.AddThemeStyleboxOverride("pressed", Box("3B493F", "FFD36A", 3));
+        button.AddThemeStyleboxOverride("hover_pressed", Box("455449", "FFD36A", 3));
+        button.AddThemeStyleboxOverride("focus", new StyleBoxFlat
+        {
+            BgColor = Colors.Transparent,
+            BorderColor = new Color("FFF1C8"),
+            BorderWidthLeft = 2, BorderWidthRight = 2, BorderWidthTop = 2, BorderWidthBottom = 2,
+            ExpandMarginLeft = 3, ExpandMarginRight = 3, ExpandMarginTop = 3, ExpandMarginBottom = 3,
+        });
+        button.AddThemeColorOverride("font_color", new Color("F4E5C7"));
+    }
+
+    private static StyleBoxFlat Box(string background, string border, int width) => new()
+    {
+        BgColor = new Color(background),
+        BorderColor = new Color(border),
+        BorderWidthLeft = width, BorderWidthRight = width, BorderWidthTop = width, BorderWidthBottom = width,
+        CornerRadiusTopLeft = 10, CornerRadiusTopRight = 10,
+        CornerRadiusBottomLeft = 10, CornerRadiusBottomRight = 10,
+        ContentMarginLeft = 8, ContentMarginRight = 8, ContentMarginTop = 8, ContentMarginBottom = 8,
+    };
+}

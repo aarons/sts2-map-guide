@@ -16,6 +16,7 @@ public static class MainFile
             return;
         }
 
+        MapGuideSettings.Load();
         MapPointEncounterPreview.Initialize(sceneTree);
     }
 }
