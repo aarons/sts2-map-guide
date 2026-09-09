@@ -1,0 +1,9 @@
+{
+  "settings.title": "Opções do guia do mapa",
+  "settings.zero_counts": "Valores zerados",
+  "settings.hide_zeroes": "Ocultar zeros",
+  "settings.show_zeroes": "Mostrar zeros",
+  "settings.hide_zeroes_tooltip": "Ocultar os tipos de encontro que não aparecem neste caminho.",
+  "settings.show_zeroes_tooltip": "Mostrar zero para os tipos de encontro que não aparecem neste caminho.",
+  "settings.done": "Pronto"
+}

@@ -1,0 +1,9 @@
+{
+  "settings.title": "Impostazioni guida mappa",
+  "settings.zero_counts": "Valori a zero",
+  "settings.hide_zeroes": "Nascondi gli zeri",
+  "settings.show_zeroes": "Mostra gli zeri",
+  "settings.hide_zeroes_tooltip": "Nascondi i tipi di incontro assenti da questo percorso.",
+  "settings.show_zeroes_tooltip": "Mostra uno zero per i tipi di incontro assenti da questo percorso.",
+  "settings.done": "Fine"
+}

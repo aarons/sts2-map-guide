@@ -1,0 +1,9 @@
+{
+  "settings.title": "Réglages du guide de carte",
+  "settings.zero_counts": "Valeurs nulles",
+  "settings.hide_zeroes": "Masquer les zéros",
+  "settings.show_zeroes": "Afficher les zéros",
+  "settings.hide_zeroes_tooltip": "Masquer les types de rencontre absents de ce chemin.",
+  "settings.show_zeroes_tooltip": "Afficher un zéro pour les types de rencontre absents de ce chemin.",
+  "settings.done": "Terminé"
+}

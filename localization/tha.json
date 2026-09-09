@@ -1,0 +1,9 @@
+{
+  "settings.title": "ตั้งค่าคู่มือแผนที่",
+  "settings.zero_counts": "จำนวนที่เป็นศูนย์",
+  "settings.hide_zeroes": "ซ่อนเลขศูนย์",
+  "settings.show_zeroes": "แสดงเลขศูนย์",
+  "settings.hide_zeroes_tooltip": "ซ่อนประเภทการเผชิญหน้าที่ไม่มีในเส้นทางนี้",
+  "settings.show_zeroes_tooltip": "แสดงเลขศูนย์สำหรับประเภทการเผชิญหน้าที่ไม่มีในเส้นทางนี้",
+  "settings.done": "เสร็จสิ้น"
+}

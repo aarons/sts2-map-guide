@@ -6,6 +6,13 @@ import re
 import sys
 
 
+# Language codes present in the game's localization resources.
+SUPPORTED_LANGUAGES = {
+    "deu", "eng", "esp", "fra", "ita", "jpn", "kor",
+    "pol", "ptb", "rus", "spa", "tha", "tur", "zhs",
+}
+
+
 def unique_keys(pairs):
     result = {}
     for key, value in pairs:
@@ -29,6 +36,9 @@ def validate():
 
     if "eng" not in translations:
         raise ValueError("eng.json is required for fallback text")
+    missing_languages = SUPPORTED_LANGUAGES - translations.keys()
+    if missing_languages:
+        raise ValueError(f"Missing supported languages: {sorted(missing_languages)}")
     expected = set(translations["eng"])
     for language, table in translations.items():
         missing, extra = expected - table.keys(), table.keys() - expected

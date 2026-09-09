@@ -1,0 +1,9 @@
+{
+  "settings.title": "Harita Rehberi Ayarları",
+  "settings.zero_counts": "Sıfır değerleri",
+  "settings.hide_zeroes": "Sıfırları gizle",
+  "settings.show_zeroes": "Sıfırları göster",
+  "settings.hide_zeroes_tooltip": "Bu yolda bulunmayan karşılaşma türlerini gizle.",
+  "settings.show_zeroes_tooltip": "Bu yolda bulunmayan karşılaşma türlerinin sayısını sıfır olarak göster.",
+  "settings.done": "Tamam"
+}

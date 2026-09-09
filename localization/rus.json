@@ -1,0 +1,9 @@
+{
+  "settings.title": "Настройки путеводителя",
+  "settings.zero_counts": "Нулевые значения",
+  "settings.hide_zeroes": "Скрывать нули",
+  "settings.show_zeroes": "Показывать нули",
+  "settings.hide_zeroes_tooltip": "Скрывать типы встреч, которых нет на этом пути.",
+  "settings.show_zeroes_tooltip": "Показывать ноль для типов встреч, которых нет на этом пути.",
+  "settings.done": "Готово"
+}

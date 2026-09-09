@@ -1,0 +1,9 @@
+{
+  "settings.title": "Ustawienia przewodnika mapy",
+  "settings.zero_counts": "Wartości zerowe",
+  "settings.hide_zeroes": "Ukryj zera",
+  "settings.show_zeroes": "Pokaż zera",
+  "settings.hide_zeroes_tooltip": "Ukryj typy spotkań, które nie występują na tej trasie.",
+  "settings.show_zeroes_tooltip": "Wyświetl zero dla typów spotkań, które nie występują na tej trasie.",
+  "settings.done": "Gotowe"
+}

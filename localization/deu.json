@@ -1,0 +1,9 @@
+{
+  "settings.title": "Kartenhilfe: Einstellungen",
+  "settings.zero_counts": "Nullwerte",
+  "settings.hide_zeroes": "Nullen ausblenden",
+  "settings.show_zeroes": "Nullen anzeigen",
+  "settings.hide_zeroes_tooltip": "Begegnungstypen ausblenden, die auf diesem Pfad nicht vorkommen.",
+  "settings.show_zeroes_tooltip": "Für Begegnungstypen, die auf diesem Pfad nicht vorkommen, eine Null anzeigen.",
+  "settings.done": "Fertig"
+}
