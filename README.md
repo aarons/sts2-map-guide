@@ -108,7 +108,7 @@ For a manual upload, run `./package.sh` first, then run from the uploader direct
 
 ## Workshop Listing Translations (First Pass)
 
-Workshop titles and descriptions are separate from in-game settings text. They live in `workshop/localizations/<steam-language>.json`, with `title` and `description` fields. Use `english.json` as the source; English and Simplified Chinese are prepared, with the other 12 translations pending. `update-localizations.sh` only updates in-game text.
+Workshop titles and descriptions are separate from in-game settings text. They live in `workshop/localizations/<steam-language>.json`, with `title` and `description` fields. Use `english.json` as the source; all 14 supported languages now have listing translations, including separate Spanish and Latin American Spanish files. `update-localizations.sh` only updates in-game text.
 
 **Localized uploads are not enabled yet.** The content uploader still submits the bilingual listing in `workshop.json`; editing the separate translation files does not change the live listing.
 
@@ -117,7 +117,7 @@ The offline tool requires only .NET 9, with no game installation or Steam connec
 ```sh
 dotnet run --project tools/WorkshopLocalization -- validate
 dotnet run --project tools/WorkshopLocalization -- dry-run --language schinese
-# Require every supported language once translations are complete:
+# Require every supported language:
 dotnet run --project tools/WorkshopLocalization -- validate --require-all
 ```
 
@@ -125,7 +125,7 @@ Validation checks supported languages, file structure, and Steam's text limits. 
 
 `dry-run` requires an existing item ID in `mod_id.txt` and prints the proposed text update without contacting Steam or writing files. It does not verify ownership or compare against the live listing. `validate` allows the item ID to be absent before a first release.
 
-Remaining work includes the other translations, verified and resumable Steam submissions with backups, and release integration. When enabling uploads, English should become the shared source for both listing upload paths so they cannot overwrite it with different text.
+Remaining work includes verified and resumable Steam submissions with backups, and release integration. When enabling uploads, English should become the shared source for both listing upload paths so they cannot overwrite it with different text.
 
 Run the offline tool's regression checks with:
 
