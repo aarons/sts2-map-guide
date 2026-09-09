@@ -1,0 +1,14 @@
+Generated with the built-in image_gen tool.
+Source: workshop/previews/01-legend.jpg
+
+Use case: precise-object-edit
+Asset type: instructional Steam Workshop preview for a Slay the Spire 2 map guide mod.
+Input image: edit target, existing 01-legend screenshot with arrows.
+Primary request: improve this image so viewers immediately understand that clicking encounter types in the right-hand legend filters the small guide on the left.
+Preserve the original game screenshot faithfully: map, parchment, all six legend labels and icons in the same order (Unknown, Merchant, Treasure, Rest, Enemy, Elite), small guide with Treasure 1, Rest 3, Elite 2, original gold and navy count colors. Keep original approximately 1363:1154 aspect ratio, sharp legible text and game artwork.
+Add a clean dark navy instructional header at the top with large cream text exactly: "Click legend entries to filter the guide". Do not cover existing legend heading; use top margin space.
+Add small dark navy selection dots just left of the Treasure, Rest, and Elite legend icons, reflecting the real UI's dot selection markers. Do not add checkbox widgets or buttons. Preserve white outlines of these three selected icons.
+Retain the three restrained gold arrows flowing from those selected legend icons to their corresponding guide rows; ensure no arrows overlap labels or obscure the selection dots.
+Add a compact navy/cream editorial callout above the small left-hand guide, text exactly: "Only selected types appear". Keep clear of the treasure map node above.
+Add small, readable footer text on a subtle dark navy band exactly: "Select multiple types. Clear selections to show all."
+The headline and callout must be clearly editorial annotations, not simulated in-game controls. Polished, restrained tutorial graphic, few elements, high contrast, no invented game UI, no extra legend rows or counts.

@@ -1,0 +1,18 @@
+Generated with the built-in image_gen tool.
+Source: workshop/previews/01-legend-v2.jpg
+
+Use case: text-localization.
+Edit target: supplied English instructional game image. Create its Simplified Chinese localized counterpart. Change text only. Preserve exact layout, all original artwork, parchment, map nodes, cursor, three gold arrows, three selected navy dots with white borders, highlighted legend icons, colors, and the guide counts 1, 3, 2. Same aspect ratio and resolution approximately 1363 x 1154.
+Replace every English string using these exact Simplified Chinese strings:
+Top headline "Click legend entries to filter the guide" -> "点击图例中的遭遇类型，即可筛选预览"
+Callout "Only selected types appear" -> "仅显示选中的类型" (may wrap naturally to two balanced lines).
+Footer "Select multiple types. Clear selections to show all." -> "可同时选择多种类型；取消所有选择后显示全部。"
+Legend title "Legend" -> "图例"
+Legend row labels top to bottom:
+"Unknown" -> "未知"
+"Merchant" -> "商人"
+"Treasure" -> "宝藏"
+"Rest" -> "休息"
+"Enemy" -> "敌人"
+"Elite" -> "精英"
+Use crisp, correct Simplified Chinese glyphs throughout, a bold readable Chinese Song/Ming serif typeface matching the existing fantasy game aesthetic. Cream text for header, callout, footer; dark navy for legend title and labels. Keep each translated legend label aligned with its original icon. Center header and footer with ample horizontal padding. Text must remain fully readable, with no clipped glyphs or leftover English. Do not change any symbols or numbers, add objects, change the selected types, or redesign the composition.
