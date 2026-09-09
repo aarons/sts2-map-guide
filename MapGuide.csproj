@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <Compile Remove="references/**/*.cs" />
+    <EmbeddedResource Include="localization/*.json" LogicalName="MapGuide.Localization.%(Filename).json" />
   </ItemGroup>
 
   <Target Name="CheckDependencyPaths" BeforeTargets="ResolveReferences">

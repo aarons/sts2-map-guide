@@ -1,0 +1,9 @@
+{
+  "settings.title": "Map Guide Settings",
+  "settings.zero_counts": "Zero counts",
+  "settings.hide_zeroes": "Hide zeroes",
+  "settings.show_zeroes": "Show zeroes",
+  "settings.hide_zeroes_tooltip": "Hide encounters missing from this path.",
+  "settings.show_zeroes_tooltip": "Show zeroes for encounters missing from this path.",
+  "settings.done": "Done"
+}

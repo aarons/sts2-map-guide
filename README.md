@@ -6,17 +6,41 @@ This Slay the Spire 2 mod generates a preview of encounters available for each p
 
 Hover over a normal map node to see the maximum number of unknown, merchant, treasure, rest, enemy, and elite encounters available along routes starting at that node. Counts include the hovered node's own encounter.
 
-Click entries in the in-game map legend to select which encounter types the guide shows. A dot marks each selected entry; click it again to deselect it. Multiple types can be selected. With nothing selected, the guide shows all encounter types with nonzero counts. If none of the selected types occur at or ahead of the hovered node, the guide is hidden. Selections remain while closing and reopening the same map screen and reset when that screen is destroyed. The legend’s existing hover highlights still work.
+Click entries in the in-game map legend to select which encounter types the guide shows. A dot marks each selected entry; click it again to deselect it. Multiple types can be selected. With nothing selected, the guide shows all encounter types, subject to the zero-count setting below. By default, if none of the selected types occur at or ahead of the hovered node, the guide is hidden. Selections remain while closing and reopening the same map screen and reset when that screen is destroyed. The legend’s existing hover highlights still work.
 
 Each encounter type is maximized independently. For example, the displayed elite maximum and rest maximum may come from different routes after a branch.
 
 Counts appear in gold with a dark outline when they tie for the highest count of that encounter type among all nodes in the same map row. For example, elite counts of 1, 2, 2 highlight both 2s. Comparisons include all branches in that row, regardless of whether they are still reachable from the player's current position. A sole node or a row where every count ties also highlights its nonzero maximums.
 
-The preview uses the game's own room symbols, parchment legend background, and font. Rows with a zero count are hidden; the remaining rows follow the legend order: unknown, merchant, treasure, rest, enemy, elite. Symbols render at 35 UI units with right-aligned counts on a 128 UI-unit-wide parchment whose height adjusts to the number of visible rows (240 UI units for all six). If every count is zero, no preview is shown.
+The preview uses the game's own room symbols, parchment legend background, and font. Rows follow the legend order: unknown, merchant, treasure, rest, enemy, elite. Symbols render at 35 UI units with right-aligned counts on a 128 UI-unit-wide parchment whose height adjusts to the number of visible rows (240 UI units for all six). By default, zero-count rows are hidden, including the entire preview if every count is zero.
 
 The guide sits 96 map-local UI units to the right of the node, so cursor clearance scales with the game's UI rather than monitor pixels. It switches to the left near the right edge and stays within the viewport while scrolling or resizing.
 
 The preview uses the game's existing node focus behavior, so it works with mouse and controller navigation. It ignores mouse input, allowing map clicks to pass through.
+
+## Settings
+
+Click the gear at the bottom-right of the map legend to open Map Guide settings. Choose **Hide zeroes** (the default) or **Show zeroes**. Each choice illustrates the same sample route using the actual guide renderer, so you can compare the compact guide with the full list of counts. The selected choice has a gold border.
+
+Changes apply immediately and save automatically across maps, runs, and game restarts. Showing zeroes retains zero-count rows for the encounter types allowed by your legend selections, even when all selected counts are zero. Zeroes stay blue and are never highlighted as row maximums. Close the menu with **Done** or **Escape**. Settings are stored separately from run saves in `user://map_guide.cfg` (the game's user-data directory).
+
+The settings menu follows the game's language setting, including language changes while the map screen exists. English and Simplified Chinese are supported; other languages and missing translations fall back to English. Labels and tooltips use the game's font substitution for the selected language.
+
+## Maintaining Translations
+
+Player-facing settings text lives in UTF-8 JSON files under `localization/`: `eng.json` for English and `zhs.json` for Simplified Chinese. Each file maps the same stable keys (such as `settings.done`) to translated text. The title key is shared by the menu heading, window title, and gear tooltip.
+
+To change wording, edit the corresponding value. To add a setting, add its keys to each translation file and look them up in `RefreshLocalization` in `MapGuideSettingsMenu.cs`. To add another language, copy `eng.json` to a file named with the game's language code and translate the values without changing the keys. New JSON files are automatically embedded in `MapGuide.dll` when built; no extra installed files or `.pck` are needed. Rebuild and restart the game to load translation edits.
+
+Run the translation check before building:
+
+```sh
+python3 scripts/validate_localization.py
+```
+
+This checks JSON syntax, duplicate keys, empty values, matching keys across languages, and the menu's translation lookups. Missing or blank translated values fall back to English at runtime, but the check flags them so releases can ship complete translations.
+
+For an in-game check, open the map settings in English and Simplified Chinese, including the gear and option tooltips. Switch languages and reopen the same map's settings to check refreshed text and fonts. Check for missing glyphs or clipped text and confirm both choices, saved preferences, and closing with Done/Escape still work.
 
 ## Map Terminology
 
