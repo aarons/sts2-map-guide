@@ -24,6 +24,24 @@ Click the gear at the bottom-right of the map legend to open Map Guide settings.
 
 Changes apply immediately and save automatically across maps, runs, and game restarts. Showing zeroes retains zero-count rows for the encounter types allowed by your legend selections, even when all selected counts are zero. Zeroes stay blue and are never highlighted as row maximums. Close the menu with **Done** or **Escape**. Settings are stored separately from run saves in `user://map_guide.cfg` (the game's user-data directory).
 
+The settings menu follows the game's language setting, including language changes while the map screen exists. English and Simplified Chinese are supported; other languages and missing translations fall back to English. Labels and tooltips use the game's font substitution for the selected language.
+
+## Maintaining Translations
+
+Player-facing settings text lives in UTF-8 JSON files under `localization/`: `eng.json` for English and `zhs.json` for Simplified Chinese. Each file maps the same stable keys (such as `settings.done`) to translated text. The title key is shared by the menu heading, window title, and gear tooltip.
+
+To change wording, edit the corresponding value. To add a setting, add its keys to each translation file and look them up in `RefreshLocalization` in `MapGuideSettingsMenu.cs`. To add another language, copy `eng.json` to a file named with the game's language code and translate the values without changing the keys. New JSON files are automatically embedded in `MapGuide.dll` when built; no extra installed files or `.pck` are needed. Rebuild and restart the game to load translation edits.
+
+Run the translation check before building:
+
+```sh
+python3 scripts/validate_localization.py
+```
+
+This checks JSON syntax, duplicate keys, empty values, matching keys across languages, and the menu's translation lookups. Missing or blank translated values fall back to English at runtime, but the check flags them so releases can ship complete translations.
+
+For an in-game check, open the map settings in English and Simplified Chinese, including the gear and option tooltips. Switch languages and reopen the same map's settings to check refreshed text and fonts. Check for missing glyphs or clipped text and confirm both choices, saved preferences, and closing with Done/Escape still work.
+
 ## Map Terminology
 
 - **Node** (game code: `MapPoint`): a location on the map with an encounter type.

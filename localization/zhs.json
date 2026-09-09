@@ -1,0 +1,9 @@
+{
+  "settings.title": "地图指南设置",
+  "settings.zero_counts": "零计数",
+  "settings.hide_zeroes": "隐藏零值",
+  "settings.show_zeroes": "显示零值",
+  "settings.hide_zeroes_tooltip": "隐藏此路径中未出现的遭遇类型。",
+  "settings.show_zeroes_tooltip": "此路径中未出现的遭遇类型也显示，计数为零。",
+  "settings.done": "完成"
+}

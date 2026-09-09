@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using Godot;
+using MegaCrit.Sts2.Core.Localization;
+using MegaCrit.Sts2.Core.Localization.Fonts;
 using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 
 namespace MapGuide.MapGuideCode;
@@ -47,7 +49,6 @@ internal static class MapGuideSettingsMenu
         var gear = new Button
         {
             Name = "MapGuideSettingsButton",
-            TooltipText = "Map Guide settings",
             Icon = GD.Load<Texture2D>("res://images/atlases/ui_atlas.sprites/top_bar/top_bar_settings.tres"),
             ExpandIcon = true,
             MouseFilter = Control.MouseFilterEnum.Stop,
@@ -65,7 +66,6 @@ internal static class MapGuideSettingsMenu
         var popup = new PopupPanel
         {
             Name = "MapGuideSettings",
-            Title = "Map Guide settings",
             Exclusive = true,
             Transient = true,
             Unresizable = true,
@@ -79,13 +79,15 @@ internal static class MapGuideSettingsMenu
             Size = MenuSize,
             Theme = new Theme
             {
-                DefaultFont = GD.Load<Font>("res://themes/kreon_bold_glyph_space_one.tres"),
                 DefaultFontSize = 22,
             },
         };
         panel.AddThemeStyleboxOverride("panel", Box("202B35", "BFA16C", 2));
+        // The gear's tooltip lives outside the popup but needs the same localized font.
+        gear.Theme = panel.Theme;
         popup.AddChild(panel);
-        panel.AddChild(Text("Map Guide Settings", 32, 26, 36));
+        var title = Text("", 32, 26, 36);
+        panel.AddChild(title);
 
         // New options can be appended to this list without changing the popup's layout.
         var scroll = new ScrollContainer
@@ -98,24 +100,47 @@ internal static class MapGuideSettingsMenu
         var options = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         options.AddThemeConstantOverride("separation", 12);
         scroll.AddChild(options);
-        options.AddChild(Text("Zero counts", 0, 0, 26));
+        var zeroCounts = Text("", 0, 0, 26);
+        options.AddChild(zeroCounts);
         var choices = new HBoxContainer();
         choices.AddThemeConstantOverride("separation", 16);
         options.AddChild(choices);
 
         var group = new ButtonGroup();
-        var hide = Choice("Hide zeroes", false, group);
-        var show = Choice("Show zeroes", true, group);
+        var hide = Choice(false, group, out var hideHeading);
+        var show = Choice(true, group, out var showHeading);
         choices.AddChild(hide);
         choices.AddChild(show);
         var done = new Button
         {
-            Text = "Done",
             Position = new Vector2(552, 578),
             Size = new Vector2(136, 42),
         };
         StyleButton(done);
         panel.AddChild(done);
+
+        var locManager = LocManager.Instance;
+        void RefreshLocalization()
+        {
+            var language = locManager.Language;
+            string Localize(string key) => MapGuideLocalization.Get(key, language);
+
+            title.Text = Localize("settings.title");
+            gear.TooltipText = title.Text;
+            popup.Title = title.Text;
+            zeroCounts.Text = Localize("settings.zero_counts");
+            hideHeading.Text = Localize("settings.hide_zeroes");
+            showHeading.Text = Localize("settings.show_zeroes");
+            hide.TooltipText = Localize("settings.hide_zeroes_tooltip");
+            show.TooltipText = Localize("settings.show_zeroes_tooltip");
+            done.Text = Localize("settings.done");
+            panel.Theme.DefaultFont = FontManager.GetSubstituteFont(language, FontType.Bold)
+                ?? GD.Load<Font>("res://themes/kreon_bold_glyph_space_one.tres");
+        }
+
+        RefreshLocalization();
+        locManager.SubscribeToLocaleChange(RefreshLocalization);
+        screen.TreeExiting += () => locManager.UnsubscribeToLocaleChange(RefreshLocalization);
 
         void Refresh()
         {
@@ -180,7 +205,7 @@ internal static class MapGuideSettingsMenu
         screen.TreeExiting += () => screen.VisibilityChanged -= OnVisibilityChanged;
     }
 
-    private static Button Choice(string title, bool showZeroes, ButtonGroup group)
+    private static Button Choice(bool showZeroes, ButtonGroup group, out Label heading)
     {
         var button = new Button
         {
@@ -188,12 +213,9 @@ internal static class MapGuideSettingsMenu
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             ToggleMode = true,
             ButtonGroup = group,
-            TooltipText = showZeroes
-                ? "Show zeroes for encounters missing from this path."
-                : "Hide encounters missing from this path.",
         };
         StyleButton(button);
-        var heading = Text(title, 0, 14, 24);
+        heading = Text("", 0, 14, 24);
         heading.Size = new Vector2(310, 34);
         heading.HorizontalAlignment = HorizontalAlignment.Center;
         button.AddChild(heading);
