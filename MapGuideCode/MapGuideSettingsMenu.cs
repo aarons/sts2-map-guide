@@ -59,9 +59,9 @@ internal static class MapGuideSettingsMenu
         legend.AddChild(gear);
         gear.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
         gear.OffsetLeft = -100;
-        gear.OffsetTop = -102;
+        gear.OffsetTop = -86;
         gear.OffsetRight = -52;
-        gear.OffsetBottom = -54;
+        gear.OffsetBottom = -38;
 
         var popup = new PopupPanel
         {
