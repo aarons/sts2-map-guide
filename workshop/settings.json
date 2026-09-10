@@ -1,6 +1,6 @@
 {
   "visibility": "public",
-  "changeNote": "1.1.1\n- Added QoL and Utility categorization tags to the Steam Workshop listing.",
+  "changeNote": "1.2.0\n\nEnglish\n- Added a Gold highlights setting: choose Accessible paths to compare destinations you can reach, or All paths to compare every map point in the same row. Accessible paths is the default, so gold highlights reflect the best options still available to you.\n- Added QoL and Utility categorization tags to the Steam Workshop listing.\n\n简体中文\n- 新增「金色高亮」设置：选择「可到达的路线」，可比较当前仍能到达的节点；选择「所有路线」，则比较同一行的所有地图节点。默认使用「可到达的路线」，让金色高亮显示你当前仍可选择的最佳选项。\n- 为 Steam 创意工坊页面添加了 QoL（体验优化）和 Utility（实用工具）分类标签。",
   "tags": ["QoL", "Utility"],
   "dependencies": [],
   "contentDescriptors": []
