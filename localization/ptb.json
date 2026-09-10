@@ -5,5 +5,10 @@
   "settings.show_zeroes": "Mostrar zeros",
   "settings.hide_zeroes_tooltip": "Ocultar os tipos de encontro que não aparecem neste caminho.",
   "settings.show_zeroes_tooltip": "Mostrar zero para os tipos de encontro que não aparecem neste caminho.",
-  "settings.done": "Pronto"
+  "settings.done": "Pronto",
+  "settings.maximum_scope": "Destaques dourados",
+  "settings.all_paths": "Todos os caminhos",
+  "settings.accessible_paths": "Caminhos acessíveis",
+  "settings.all_paths_tooltip": "Mostra o valor máximo entre todos os pontos do mapa na mesma linha, incluindo os inacessíveis.",
+  "settings.accessible_paths_tooltip": "Mostra o valor máximo entre os destinos acessíveis. Ramificações apagadas não contam."
 }

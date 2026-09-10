@@ -5,5 +5,10 @@
   "settings.show_zeroes": "显示零值",
   "settings.hide_zeroes_tooltip": "隐藏此路径中未出现的遭遇类型。",
   "settings.show_zeroes_tooltip": "此路径中未出现的遭遇类型也显示，计数为零。",
-  "settings.done": "完成"
+  "settings.done": "完成",
+  "settings.maximum_scope": "金色高亮",
+  "settings.all_paths": "所有路线",
+  "settings.accessible_paths": "可到达的路线",
+  "settings.all_paths_tooltip": "显示同一行所有地图节点中的最大值，包括无法到达的节点。",
+  "settings.accessible_paths_tooltip": "显示可到达节点中的最大值。淡化显示的分支不参与比较。"
 }

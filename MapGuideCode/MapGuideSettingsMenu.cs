@@ -9,7 +9,7 @@ namespace MapGuide.MapGuideCode;
 internal static class MapGuideSettingsMenu
 {
     private static readonly HashSet<ulong> TrackedScreens = [];
-    private static readonly Vector2I MenuSize = new(720, 640);
+    private static readonly Vector2I MenuSize = new(720, 860);
 
     public static void Track(NMapScreen screen)
     {
@@ -93,13 +93,23 @@ internal static class MapGuideSettingsMenu
         var scroll = new ScrollContainer
         {
             Position = new Vector2(32, 120),
-            Size = new Vector2(656, 410),
+            Size = new Vector2(656, 630),
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
         };
         panel.AddChild(scroll);
         var options = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         options.AddThemeConstantOverride("separation", 12);
         scroll.AddChild(options);
+        var maximumScope = Text("", 0, 0, 26);
+        options.AddChild(maximumScope);
+        var scopeChoices = new HBoxContainer();
+        scopeChoices.AddThemeConstantOverride("separation", 16);
+        options.AddChild(scopeChoices);
+        var scopeGroup = new ButtonGroup();
+        var accessiblePaths = ScopeChoice(true, scopeGroup, out var accessibleHeading);
+        var allPaths = ScopeChoice(false, scopeGroup, out var allHeading);
+        scopeChoices.AddChild(accessiblePaths);
+        scopeChoices.AddChild(allPaths);
         var zeroCounts = Text("", 0, 0, 26);
         options.AddChild(zeroCounts);
         var choices = new HBoxContainer();
@@ -113,7 +123,7 @@ internal static class MapGuideSettingsMenu
         choices.AddChild(show);
         var done = new Button
         {
-            Position = new Vector2(552, 578),
+            Position = new Vector2(552, 798),
             Size = new Vector2(136, 42),
         };
         StyleButton(done);
@@ -128,6 +138,11 @@ internal static class MapGuideSettingsMenu
             title.Text = Localize("settings.title");
             gear.TooltipText = title.Text;
             popup.Title = title.Text;
+            maximumScope.Text = Localize("settings.maximum_scope");
+            allHeading.Text = Localize("settings.all_paths");
+            accessibleHeading.Text = Localize("settings.accessible_paths");
+            allPaths.TooltipText = Localize("settings.all_paths_tooltip");
+            accessiblePaths.TooltipText = Localize("settings.accessible_paths_tooltip");
             zeroCounts.Text = Localize("settings.zero_counts");
             hideHeading.Text = Localize("settings.hide_zeroes");
             showHeading.Text = Localize("settings.show_zeroes");
@@ -144,6 +159,8 @@ internal static class MapGuideSettingsMenu
 
         void Refresh()
         {
+            allPaths.SetPressedNoSignal(!MapGuideSettings.AccessiblePathsOnly);
+            accessiblePaths.SetPressedNoSignal(MapGuideSettings.AccessiblePathsOnly);
             hide.SetPressedNoSignal(!MapGuideSettings.ShowZeroes);
             show.SetPressedNoSignal(MapGuideSettings.ShowZeroes);
         }
@@ -154,6 +171,13 @@ internal static class MapGuideSettingsMenu
             Refresh();
         }
 
+        void SelectScope(bool accessibleOnly)
+        {
+            MapGuideSettings.SetAccessiblePathsOnly(accessibleOnly);
+            Refresh();
+        }
+        allPaths.Pressed += () => SelectScope(false);
+        accessiblePaths.Pressed += () => SelectScope(true);
         hide.Pressed += () => Select(false);
         show.Pressed += () => Select(true);
         done.Pressed += popup.Hide;
@@ -193,7 +217,7 @@ internal static class MapGuideSettingsMenu
             var available = screen.GetViewportRect().Size - new Vector2(32, 32);
             scale = Mathf.Min(scale, Mathf.Min(available.X / MenuSize.X, available.Y / MenuSize.Y));
             popup.PopupCentered(new Vector2I((int)(MenuSize.X * scale), (int)(MenuSize.Y * scale)));
-            (MapGuideSettings.ShowZeroes ? show : hide).GrabFocus();
+            (MapGuideSettings.AccessiblePathsOnly ? accessiblePaths : allPaths).GrabFocus();
         };
 
         void OnVisibilityChanged()
@@ -209,7 +233,7 @@ internal static class MapGuideSettingsMenu
     {
         var button = new Button
         {
-            CustomMinimumSize = new Vector2(310, 316),
+            CustomMinimumSize = new Vector2(310, 280),
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             ToggleMode = true,
             ButtonGroup = group,
@@ -220,8 +244,76 @@ internal static class MapGuideSettingsMenu
         heading.HorizontalAlignment = HorizontalAlignment.Center;
         button.AddChild(heading);
         var illustration = MapPointEncounterPreview.CreateIllustration(showZeroes);
-        illustration.Position = new Vector2(91, 60);
+        illustration.Position = new Vector2(101, 60);
+        illustration.Scale = Vector2.One * 0.85f;
         button.AddChild(illustration);
+        return button;
+    }
+
+    private static Button ScopeChoice(bool accessibleOnly, ButtonGroup group, out Label heading)
+    {
+        var button = new Button
+        {
+            CustomMinimumSize = new Vector2(310, 210),
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+            ToggleMode = true,
+            ButtonGroup = group,
+        };
+        StyleButton(button);
+        heading = Text("", 10, 12, 24);
+        heading.Size = new Vector2(290, 54);
+        heading.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        heading.HorizontalAlignment = HorizontalAlignment.Center;
+        button.AddChild(heading);
+
+        // Same fork in both cards: the player chose the left branch. The right
+        // branch has a larger count but is no longer connected to their position.
+        var ink = new Color("BFA16C");
+        var excluded = new Color("647079");
+        void Edge(Vector2 from, Vector2 to, Color color)
+        {
+            button.AddChild(new Line2D { Points = [from, to], Width = 3, DefaultColor = color });
+        }
+        Edge(new Vector2(155, 192), new Vector2(80, 151), ink);
+        Edge(new Vector2(155, 192), new Vector2(230, 151), excluded);
+        Edge(new Vector2(80, 151), new Vector2(80, 106), ink);
+        Edge(new Vector2(230, 151), new Vector2(230, 106), excluded);
+        button.AddChild(Text("▲", 67, 133, 28, "FFF1C8"));
+        button.AddChild(Text("×", 218, 134, 28, "647079"));
+        void Count(float x, string count, bool gold, bool faded)
+        {
+            var tile = new Control
+            {
+                Position = new Vector2(x - 44, 70),
+                MouseFilter = Control.MouseFilterEnum.Ignore,
+                Modulate = new Color(1f, 1f, 1f, faded ? 0.35f : 1f),
+            };
+            button.AddChild(tile);
+            tile.AddChild(new TextureRect
+            {
+                Texture = GD.Load<Texture2D>("res://images/atlases/ui_atlas.sprites/map/map_legend.tres"),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                Size = new Vector2(96, 48),
+                MouseFilter = Control.MouseFilterEnum.Ignore,
+            });
+            tile.AddChild(new TextureRect
+            {
+                Texture = GD.Load<Texture2D>("res://images/atlases/ui_atlas.sprites/map/icons/map_elite.tres"),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                Position = new Vector2(12, 8), Size = new Vector2(32, 32),
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                MouseFilter = Control.MouseFilterEnum.Ignore,
+            });
+            var label = Text(count, 48, 3, 30, gold ? "FFD36A" : "294667");
+            if (gold)
+            {
+                label.AddThemeColorOverride("font_outline_color", new Color("594019"));
+                label.AddThemeConstantOverride("outline_size", 4);
+            }
+            tile.AddChild(label);
+        }
+        Count(80, "2", accessibleOnly, false);
+        Count(230, "3", !accessibleOnly, accessibleOnly);
         return button;
     }
 

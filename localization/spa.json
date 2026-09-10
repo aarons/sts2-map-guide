@@ -5,5 +5,10 @@
   "settings.show_zeroes": "Mostrar ceros",
   "settings.hide_zeroes_tooltip": "Ocultar los tipos de encuentro que no aparecen en esta ruta.",
   "settings.show_zeroes_tooltip": "Mostrar un cero para los tipos de encuentro que no aparecen en esta ruta.",
-  "settings.done": "Listo"
+  "settings.done": "Listo",
+  "settings.maximum_scope": "Resaltado dorado",
+  "settings.all_paths": "Todas las rutas",
+  "settings.accessible_paths": "Rutas accesibles",
+  "settings.all_paths_tooltip": "Muestra el máximo entre todos los nodos de la misma fila, incluidos los que no se pueden alcanzar.",
+  "settings.accessible_paths_tooltip": "Muestra el máximo entre los destinos accesibles. Las ramas atenuadas no cuentan."
 }

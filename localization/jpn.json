@@ -5,5 +5,10 @@
   "settings.show_zeroes": "0を表示",
   "settings.hide_zeroes_tooltip": "このルートに出現しない遭遇タイプを非表示にします。",
   "settings.show_zeroes_tooltip": "このルートに出現しない遭遇タイプの回数を0と表示します。",
-  "settings.done": "完了"
+  "settings.done": "完了",
+  "settings.maximum_scope": "金色の強調表示",
+  "settings.all_paths": "すべてのルート",
+  "settings.accessible_paths": "到達可能なルート",
+  "settings.all_paths_tooltip": "到達できない地点も含め、同じ段のすべての地点を比較して最大値を表示します。",
+  "settings.accessible_paths_tooltip": "到達可能な地点を比較して最大値を表示します。薄く表示された分岐は除外されます。"
 }

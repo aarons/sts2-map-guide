@@ -5,5 +5,10 @@
   "settings.show_zeroes": "Nullen anzeigen",
   "settings.hide_zeroes_tooltip": "Begegnungstypen ausblenden, die auf diesem Pfad nicht vorkommen.",
   "settings.show_zeroes_tooltip": "Für Begegnungstypen, die auf diesem Pfad nicht vorkommen, eine Null anzeigen.",
-  "settings.done": "Fertig"
+  "settings.done": "Fertig",
+  "settings.maximum_scope": "Goldene Hervorhebungen",
+  "settings.all_paths": "Alle Pfade",
+  "settings.accessible_paths": "Erreichbare Pfade",
+  "settings.all_paths_tooltip": "Zeigt den Höchstwert für alle Knoten derselben Reihe, auch für unerreichbare.",
+  "settings.accessible_paths_tooltip": "Zeigt den Höchstwert für erreichbare Ziele. Ausgegraute Zweige werden ausgeschlossen."
 }

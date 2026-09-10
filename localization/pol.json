@@ -5,5 +5,10 @@
   "settings.show_zeroes": "Pokaż zera",
   "settings.hide_zeroes_tooltip": "Ukryj typy spotkań, które nie występują na tej trasie.",
   "settings.show_zeroes_tooltip": "Wyświetl zero dla typów spotkań, które nie występują na tej trasie.",
-  "settings.done": "Gotowe"
+  "settings.done": "Gotowe",
+  "settings.maximum_scope": "Złote wyróżnienia",
+  "settings.all_paths": "Wszystkie ścieżki",
+  "settings.accessible_paths": "Dostępne ścieżki",
+  "settings.all_paths_tooltip": "Pokazuje najwyższe wartości dla wszystkich punktów mapy w tym samym rzędzie, także tych, do których nie można dotrzeć.",
+  "settings.accessible_paths_tooltip": "Pokazuje najwyższe wartości dla dostępnych celów. Pomija przygaszone odgałęzienia."
 }

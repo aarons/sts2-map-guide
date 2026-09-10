@@ -5,5 +5,10 @@
   "settings.show_zeroes": "0 표시",
   "settings.hide_zeroes_tooltip": "이 경로에 없는 조우 유형을 숨깁니다.",
   "settings.show_zeroes_tooltip": "이 경로에 없는 조우 유형의 횟수를 0으로 표시합니다.",
-  "settings.done": "완료"
+  "settings.done": "완료",
+  "settings.maximum_scope": "금색 강조 표시",
+  "settings.all_paths": "모든 경로",
+  "settings.accessible_paths": "이동 가능한 경로",
+  "settings.all_paths_tooltip": "이동할 수 없는 지점도 포함해 같은 줄의 모든 지도 지점 중 최댓값을 표시합니다.",
+  "settings.accessible_paths_tooltip": "이동 가능한 지점 중 최댓값을 표시합니다. 흐리게 표시된 분기는 제외됩니다."
 }

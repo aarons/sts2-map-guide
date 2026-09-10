@@ -5,5 +5,10 @@
   "settings.show_zeroes": "Sıfırları göster",
   "settings.hide_zeroes_tooltip": "Bu yolda bulunmayan karşılaşma türlerini gizle.",
   "settings.show_zeroes_tooltip": "Bu yolda bulunmayan karşılaşma türlerinin sayısını sıfır olarak göster.",
-  "settings.done": "Tamam"
+  "settings.done": "Tamam",
+  "settings.maximum_scope": "Altın rengi vurgular",
+  "settings.all_paths": "Tüm yollar",
+  "settings.accessible_paths": "Erişilebilir yollar",
+  "settings.all_paths_tooltip": "Ulaşılamayanlar da dahil, aynı sıradaki tüm harita noktaları için en yüksek sayıları gösterir.",
+  "settings.accessible_paths_tooltip": "Erişilebilir noktalar için en yüksek sayıları gösterir. Soluk gösterilen dallar hariç tutulur."
 }

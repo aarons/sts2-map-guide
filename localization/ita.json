@@ -5,5 +5,10 @@
   "settings.show_zeroes": "Mostra gli zeri",
   "settings.hide_zeroes_tooltip": "Nascondi i tipi di incontro assenti da questo percorso.",
   "settings.show_zeroes_tooltip": "Mostra uno zero per i tipi di incontro assenti da questo percorso.",
-  "settings.done": "Fine"
+  "settings.done": "Fine",
+  "settings.maximum_scope": "Valori in oro",
+  "settings.all_paths": "Tutti i percorsi",
+  "settings.accessible_paths": "Percorsi accessibili",
+  "settings.all_paths_tooltip": "Mostra il valore massimo tra tutti i nodi della stessa riga, inclusi quelli irraggiungibili.",
+  "settings.accessible_paths_tooltip": "Mostra il valore massimo tra le destinazioni accessibili. I rami attenuati sono esclusi."
 }

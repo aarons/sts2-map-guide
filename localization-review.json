@@ -1,56 +1,56 @@
 {
   "translations": {
     "localization/deu.json": {
-      "english_sha256": "007148a507beb990c9e065322e36ce59f7c90bc9b89e62c0544872c95fa67397",
-      "translation_sha256": "f0c58964d91061d2e2bd8b2278a5d91d5ed792f11f7df7ea712d14de3b43c621"
+      "english_sha256": "cef53b65877e29307ab41e2cc7ac683031e92781f23f4ff1002be57acb622919",
+      "translation_sha256": "3db8de32c208901ea870bc544730e681fdf059d836896b788e2b137070917d2e"
     },
     "localization/esp.json": {
-      "english_sha256": "007148a507beb990c9e065322e36ce59f7c90bc9b89e62c0544872c95fa67397",
-      "translation_sha256": "1395ae3a8b32478c8e48cb1c2bd77904563c3df882bd58c8f249548cf894c83f"
+      "english_sha256": "cef53b65877e29307ab41e2cc7ac683031e92781f23f4ff1002be57acb622919",
+      "translation_sha256": "1f617258948ae0fe884b289a9d22d537be71a399ec73cb88d714f5eede0cc36a"
     },
     "localization/fra.json": {
-      "english_sha256": "007148a507beb990c9e065322e36ce59f7c90bc9b89e62c0544872c95fa67397",
-      "translation_sha256": "a662b590f00ba02548d00412cf0d7141cf50023e72c7e39cf8d10e2cf8c2370e"
+      "english_sha256": "cef53b65877e29307ab41e2cc7ac683031e92781f23f4ff1002be57acb622919",
+      "translation_sha256": "410f38aa8e794589c66f110b5f7f88f63b3f851f1a8946c320f090df49166afe"
     },
     "localization/ita.json": {
-      "english_sha256": "007148a507beb990c9e065322e36ce59f7c90bc9b89e62c0544872c95fa67397",
-      "translation_sha256": "987db4838280830db6f0da2d481a572abd8318d1e866678692c4ff83f1b8a26c"
+      "english_sha256": "cef53b65877e29307ab41e2cc7ac683031e92781f23f4ff1002be57acb622919",
+      "translation_sha256": "7bb39cfd5841505dd616a9275bea1f28c39a467e90390a50670cb6b9f832f11f"
     },
     "localization/jpn.json": {
-      "english_sha256": "007148a507beb990c9e065322e36ce59f7c90bc9b89e62c0544872c95fa67397",
-      "translation_sha256": "74f348bef8990954415bd91011886069c0e31bb02d9fa3e326e41ae05772d8f8"
+      "english_sha256": "cef53b65877e29307ab41e2cc7ac683031e92781f23f4ff1002be57acb622919",
+      "translation_sha256": "0f3a84d88febfe07e865ea03c273d48e31705e28b66ade66d9e3b4b4a9a9caff"
     },
     "localization/kor.json": {
-      "english_sha256": "007148a507beb990c9e065322e36ce59f7c90bc9b89e62c0544872c95fa67397",
-      "translation_sha256": "567c083e9eb8d0598b355b1b369765d8f3246da914254e7da31a2eac3112c7b7"
+      "english_sha256": "cef53b65877e29307ab41e2cc7ac683031e92781f23f4ff1002be57acb622919",
+      "translation_sha256": "a3b49b5c6095a1ca1494d3660412cd02dd38d188a6b753e90e05d5e238966ef9"
     },
     "localization/pol.json": {
-      "english_sha256": "007148a507beb990c9e065322e36ce59f7c90bc9b89e62c0544872c95fa67397",
-      "translation_sha256": "ed5b60406e54b0e8ca08ae6141458809bd8631e472a3aa4248df787f6a1d2321"
+      "english_sha256": "cef53b65877e29307ab41e2cc7ac683031e92781f23f4ff1002be57acb622919",
+      "translation_sha256": "c3058720fbfbe9cd311b44ad8612a3e5929c12b1d642968e756e7e4e3d396374"
     },
     "localization/ptb.json": {
-      "english_sha256": "007148a507beb990c9e065322e36ce59f7c90bc9b89e62c0544872c95fa67397",
-      "translation_sha256": "566d4d127fe0c35f55a67a67fa39f69cc40fe434cd36fb69d9b22d6c22e91b65"
+      "english_sha256": "cef53b65877e29307ab41e2cc7ac683031e92781f23f4ff1002be57acb622919",
+      "translation_sha256": "7781d0c9ae40d59b0de808b2738c6de428ac2f924c9695711334cf35078b2865"
     },
     "localization/rus.json": {
-      "english_sha256": "007148a507beb990c9e065322e36ce59f7c90bc9b89e62c0544872c95fa67397",
-      "translation_sha256": "ac121fd78456629950360152f54bab741fdb5ff099ae5c746cb429088ff1e28b"
+      "english_sha256": "cef53b65877e29307ab41e2cc7ac683031e92781f23f4ff1002be57acb622919",
+      "translation_sha256": "fe91a3796732e1231d363b563f943fdc8aa257311e7a626a13107d856fd8e056"
     },
     "localization/spa.json": {
-      "english_sha256": "007148a507beb990c9e065322e36ce59f7c90bc9b89e62c0544872c95fa67397",
-      "translation_sha256": "1395ae3a8b32478c8e48cb1c2bd77904563c3df882bd58c8f249548cf894c83f"
+      "english_sha256": "cef53b65877e29307ab41e2cc7ac683031e92781f23f4ff1002be57acb622919",
+      "translation_sha256": "1f617258948ae0fe884b289a9d22d537be71a399ec73cb88d714f5eede0cc36a"
     },
     "localization/tha.json": {
-      "english_sha256": "007148a507beb990c9e065322e36ce59f7c90bc9b89e62c0544872c95fa67397",
-      "translation_sha256": "6cf8e08bc9f4bb1e21786bd7489a87413605fbbd8e24a61e75acad9a83878e36"
+      "english_sha256": "cef53b65877e29307ab41e2cc7ac683031e92781f23f4ff1002be57acb622919",
+      "translation_sha256": "4bc9bbd33d92c9c6dbc76132aff507c7441e3fbc5ae20ab528554a5b97ecb401"
     },
     "localization/tur.json": {
-      "english_sha256": "007148a507beb990c9e065322e36ce59f7c90bc9b89e62c0544872c95fa67397",
-      "translation_sha256": "4233fa73d4f35832631b02b43bf8825dc96bfc6559410ea87860678e5d4b4338"
+      "english_sha256": "cef53b65877e29307ab41e2cc7ac683031e92781f23f4ff1002be57acb622919",
+      "translation_sha256": "2b2914675d5981def4dd054c74e41861e692c664d5d14c7488428213036c8cb0"
     },
     "localization/zhs.json": {
-      "english_sha256": "007148a507beb990c9e065322e36ce59f7c90bc9b89e62c0544872c95fa67397",
-      "translation_sha256": "b111fbfbdcc0f25dab54baf3ab48c7acfb68a9dbc60f35bf3ee1905e01324bce"
+      "english_sha256": "cef53b65877e29307ab41e2cc7ac683031e92781f23f4ff1002be57acb622919",
+      "translation_sha256": "89958e67152bb0ad19ef4992d3d10810e39e2cf99dccc8143e6550691599fe2a"
     },
     "workshop/localizations/brazilian.json": {
       "english_sha256": "fb2d0ffdea68491aea4603da81edc967ceef5ea22d29d4cd01ce42c26db13508",

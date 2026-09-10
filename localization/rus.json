@@ -5,5 +5,10 @@
   "settings.show_zeroes": "Показывать нули",
   "settings.hide_zeroes_tooltip": "Скрывать типы встреч, которых нет на этом пути.",
   "settings.show_zeroes_tooltip": "Показывать ноль для типов встреч, которых нет на этом пути.",
-  "settings.done": "Готово"
+  "settings.done": "Готово",
+  "settings.maximum_scope": "Золотое выделение",
+  "settings.all_paths": "Все пути",
+  "settings.accessible_paths": "Доступные пути",
+  "settings.all_paths_tooltip": "Показывает максимум для всех узлов карты в одном ряду, включая недоступные.",
+  "settings.accessible_paths_tooltip": "Показывает максимум для доступных узлов. Приглушённые ветви не учитываются."
 }

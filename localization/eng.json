@@ -5,5 +5,10 @@
   "settings.show_zeroes": "Show zeroes",
   "settings.hide_zeroes_tooltip": "Hide encounters missing from this path.",
   "settings.show_zeroes_tooltip": "Show zeroes for encounters missing from this path.",
-  "settings.done": "Done"
+  "settings.done": "Done",
+  "settings.maximum_scope": "Gold highlights",
+  "settings.all_paths": "All paths",
+  "settings.accessible_paths": "Accessible paths",
+  "settings.all_paths_tooltip": "Shows maximum for all map points on the same row, including ones that cannot be reached.",
+  "settings.accessible_paths_tooltip": "Shows maximum for accessible destinations. Faded branches are excluded."
 }

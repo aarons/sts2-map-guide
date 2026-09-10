@@ -60,3 +60,32 @@ Packaging freezes the mod, listings, assets, and publisher. Release uses that sn
 **Starting another mod**
 
 Replace the mod/assembly identity, metadata, resource prefix, settings filename, install/uninstall paths, and feature-specific translation prompts/validation. Review `affects_gameplay` and compatibility metadata for the new behavior. Provision a separate Workshop item before publishing: never carry over Map Guide's `workshop/mod_id.txt`, prepared output, publication receipts, or translation review records as the new mod's state. Keep the useful lifecycle and localization patterns, and choose dependencies and UI hooks to suit the new feature.
+
+### Map accessibility and maximum comparisons
+
+`MapTravel.GetTravelablePointsFrom(IRunState, MapPoint)` is the game's generic
+next-destination API. In the installed game, it checks
+`Hook.ShouldAllowFreeTravel(runState)`: true returns every point in the next row;
+false returns the current point's children. `WingedBoots.ShouldAllowFreeTravel`
+returns true until its three uses are exhausted. Custom models can participate
+through the same hook; no relic ID checks are needed.
+
+Map Guide reads `NMapPoint.State == MapPointState.Travelable`, the results already
+computed by `NMapScreen.RecalculateTravelability`. This also preserves the screen's
+special handling for the start and bosses without calling hooks repeatedly or
+accessing private run state. It is independent of temporary input disabling.
+`MapAccessibility` caches the descendants of those destinations and invalidates
+when the destination set changes. Screen and node registrations are removed on
+exit. Only focused previews poll the states.
+
+The accessible comparison includes those destinations and their ordinary connected
+descendants. It excludes visited nodes and abandoned branches from gold highlights.
+It does not simulate movement charges or call the travel API at hypothetical future
+positions: a live-state hook would otherwise grant the same limited-use ability at
+every simulated step. Custom movement that bypasses the game's travelable states
+cannot be inferred by this approach.
+
+Run graph checks with `dotnet run --project tests/MapRouteAnalysisTests`.
+In-game checks: compare both settings on a split with different maxima, advance
+past the split, reopen settings, and repeat with usable/exhausted Winged Boots.
+Check ties, filtering, zeroes, a new act, controller scrolling, and small viewports.

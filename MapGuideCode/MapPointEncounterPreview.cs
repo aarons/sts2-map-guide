@@ -1,4 +1,5 @@
 using System;
+using static MapGuide.MapGuideCode.MapEncounterAnalysis;
 using System.Collections.Generic;
 using Godot;
 using MegaCrit.Sts2.Core.Map;
@@ -27,6 +28,8 @@ internal static class MapPointEncounterPreview
         {
             MapLegendEncounterFilter.Track(legendItem);
         }
+        if (node is NMapPoint point)
+            MapAccessibility.Track(point);
         if (node is NNormalMapPoint mapPoint)
         {
             Track(mapPoint);
@@ -79,7 +82,24 @@ internal static class MapPointEncounterPreview
         var countsByPoint = new Dictionary<MapPoint, EncounterCounts>();
         var counts = CountMaximumEncountersFrom(mapPoint.Point, countsByPoint);
         var rowMaximums = CountRowMaximums(mapPoint.Point, countsByPoint);
-        var result = CreatePreview(counts, rowMaximums, MapLegendEncounterFilter.For(mapPoint));
+        var accessibility = MapAccessibility.For(mapPoint);
+        var accessibleMaximums = new EncounterCounts();
+        var accessibilityRevision = -1;
+        EncounterCounts CurrentMaximums()
+        {
+            if (!MapGuideSettings.AccessiblePathsOnly || accessibility is null)
+                return rowMaximums;
+            accessibility.Refresh();
+            if (accessibilityRevision != accessibility.Revision)
+            {
+                accessibilityRevision = accessibility.Revision;
+                accessibleMaximums = CountRowMaximums(mapPoint.Point, countsByPoint, accessibility.Includes);
+            }
+            // Unreachable and already visited nodes must never receive gold.
+            return accessibility.Includes(mapPoint.Point) ? accessibleMaximums : new EncounterCounts();
+        }
+        var result = CreatePreview(counts, rowMaximums, MapLegendEncounterFilter.For(mapPoint),
+            maximumsProvider: CurrentMaximums);
         var (preview, updateRows) = result;
         var focused = false;
         preview.Name = $"MapGuideEncounterPreview{mapPoint.Point.coord.col}_{mapPoint.Point.coord.row}";
@@ -145,63 +165,6 @@ internal static class MapPointEncounterPreview
         mapPoint.TreeExiting += CleanUp;
     }
 
-    private static EncounterCounts CountRowMaximums(
-        MapPoint point,
-        Dictionary<MapPoint, EncounterCounts> countsByPoint)
-    {
-        // Walk the model, not scene nodes: other previews may not be ready yet.
-        // Include every point in this row, even on a different branch.
-        var visited = new HashSet<MapPoint>();
-        var pending = new Stack<MapPoint>();
-        pending.Push(point);
-        var maximums = new EncounterCounts();
-        while (pending.TryPop(out var candidate))
-        {
-            if (!visited.Add(candidate))
-            {
-                continue;
-            }
-
-            if (candidate.coord.row == point.coord.row)
-            {
-                maximums = maximums.Maximum(CountMaximumEncountersFrom(candidate, countsByPoint));
-            }
-
-            foreach (var parent in candidate.parents)
-            {
-                pending.Push(parent);
-            }
-            foreach (var child in candidate.Children)
-            {
-                pending.Push(child);
-            }
-        }
-
-        return maximums;
-    }
-
-    private static EncounterCounts CountMaximumEncountersFrom(
-        MapPoint point,
-        Dictionary<MapPoint, EncounterCounts> countsByPoint)
-    {
-        if (countsByPoint.TryGetValue(point, out var cachedCounts))
-        {
-            return cachedCounts;
-        }
-
-        var descendantMaximums = new EncounterCounts();
-        foreach (var child in point.Children)
-        {
-            descendantMaximums = descendantMaximums.Maximum(
-                CountMaximumEncountersFrom(child, countsByPoint));
-        }
-
-        // Every route from this point includes its own encounter exactly once.
-        var counts = descendantMaximums.Add(point.PointType);
-        countsByPoint[point] = counts;
-        return counts;
-    }
-
     internal static Control CreateIllustration(bool showZeroes)
     {
         var counts = new EncounterCounts(2, 0, 0, 1, 3, 0);
@@ -213,7 +176,7 @@ internal static class MapPointEncounterPreview
 
     private static (Control Root, Func<bool> UpdateRows) CreatePreview(
         EncounterCounts counts, EncounterCounts rowMaximums, MapLegendEncounterFilter filter,
-        bool? showZeroesOverride = null)
+        bool? showZeroesOverride = null, Func<EncounterCounts>? maximumsProvider = null)
     {
         (MapPointType Type, string Icon, int Count, int RowMaximum)[] rows =
         [
@@ -246,6 +209,7 @@ internal static class MapPointEncounterPreview
         preview.AddChild(background);
 
         var rowControls = new List<(MapPointType Type, int Count, Control Control)>();
+        var labels = new List<Label>();
         var font = GD.Load<Font>("res://themes/kreon_bold_glyph_space_one.tres");
         for (var i = 0; i < rows.Length; i++)
         {
@@ -287,13 +251,29 @@ internal static class MapPointEncounterPreview
             label.AddThemeConstantOverride("shadow_offset_x", 1);
             label.AddThemeConstantOverride("shadow_offset_y", 1);
             rowControl.AddChild(label);
+            labels.Add(label);
         }
 
+        var previousMaximums = rowMaximums;
         var revision = -1;
         var previousShowZeroes = false;
         var visibleRows = 0;
         bool UpdateRows()
         {
+            var maximums = maximumsProvider?.Invoke() ?? rowMaximums;
+            if (maximums != previousMaximums)
+            {
+                previousMaximums = maximums;
+                int[] values = [maximums.Unknown, maximums.Shop, maximums.Treasure,
+                    maximums.RestSite, maximums.Monster, maximums.Elite];
+                for (var i = 0; i < labels.Count; i++)
+                {
+                    var gold = rows[i].Count > 0 && rows[i].Count == values[i];
+                    labels[i].AddThemeColorOverride("font_color", new Color(gold ? "FFD36A" : "294667"));
+                    labels[i].AddThemeColorOverride("font_outline_color", new Color("594019"));
+                    labels[i].AddThemeConstantOverride("outline_size", gold ? 4 : 0);
+                }
+            }
             var showZeroes = showZeroesOverride ?? MapGuideSettings.ShowZeroes;
             if (revision == filter.Revision && previousShowZeroes == showZeroes)
                 return visibleRows > 0;
@@ -315,39 +295,5 @@ internal static class MapPointEncounterPreview
         }
 
         return (preview, UpdateRows);
-    }
-
-    private readonly record struct EncounterCounts(
-        int Unknown = 0,
-        int Shop = 0,
-        int Treasure = 0,
-        int RestSite = 0,
-        int Monster = 0,
-        int Elite = 0)
-    {
-        public EncounterCounts Maximum(EncounterCounts other)
-        {
-            return new EncounterCounts(
-                Math.Max(Unknown, other.Unknown),
-                Math.Max(Shop, other.Shop),
-                Math.Max(Treasure, other.Treasure),
-                Math.Max(RestSite, other.RestSite),
-                Math.Max(Monster, other.Monster),
-                Math.Max(Elite, other.Elite));
-        }
-
-        public EncounterCounts Add(MapPointType pointType)
-        {
-            return pointType switch
-            {
-                MapPointType.Unknown => this with { Unknown = Unknown + 1 },
-                MapPointType.Shop => this with { Shop = Shop + 1 },
-                MapPointType.Treasure => this with { Treasure = Treasure + 1 },
-                MapPointType.RestSite => this with { RestSite = RestSite + 1 },
-                MapPointType.Monster => this with { Monster = Monster + 1 },
-                MapPointType.Elite => this with { Elite = Elite + 1 },
-                _ => this,
-            };
-        }
     }
 }

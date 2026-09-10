@@ -5,5 +5,10 @@
   "settings.show_zeroes": "แสดงเลขศูนย์",
   "settings.hide_zeroes_tooltip": "ซ่อนประเภทการเผชิญหน้าที่ไม่มีในเส้นทางนี้",
   "settings.show_zeroes_tooltip": "แสดงเลขศูนย์สำหรับประเภทการเผชิญหน้าที่ไม่มีในเส้นทางนี้",
-  "settings.done": "เสร็จสิ้น"
+  "settings.done": "เสร็จสิ้น",
+  "settings.maximum_scope": "การเน้นสีทอง",
+  "settings.all_paths": "ทุกเส้นทาง",
+  "settings.accessible_paths": "เส้นทางที่ไปถึงได้",
+  "settings.all_paths_tooltip": "แสดงค่าสูงสุดจากทุกจุดบนแผนที่ในแถวเดียวกัน รวมถึงจุดที่ไปไม่ถึง",
+  "settings.accessible_paths_tooltip": "แสดงค่าสูงสุดจากจุดหมายที่ไปถึงได้ ไม่นับเส้นทางที่แสดงเป็นสีจาง"
 }

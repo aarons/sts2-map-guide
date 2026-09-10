@@ -5,5 +5,10 @@
   "settings.show_zeroes": "Afficher les zéros",
   "settings.hide_zeroes_tooltip": "Masquer les types de rencontre absents de ce chemin.",
   "settings.show_zeroes_tooltip": "Afficher un zéro pour les types de rencontre absents de ce chemin.",
-  "settings.done": "Terminé"
+  "settings.done": "Terminé",
+  "settings.maximum_scope": "Valeurs en doré",
+  "settings.all_paths": "Tous les chemins",
+  "settings.accessible_paths": "Chemins accessibles",
+  "settings.all_paths_tooltip": "Affiche le maximum pour tous les points de la carte sur la même rangée, même ceux qui sont inaccessibles.",
+  "settings.accessible_paths_tooltip": "Affiche le maximum pour les destinations accessibles. Les branches grisées sont exclues."
 }
