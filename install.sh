@@ -20,9 +20,6 @@ for arg in "$@"; do
     esac
 done
 
-# Keep Finder metadata out of the Workshop preview images.
-rm -f -- "$project_dir/workshop/previews/.DS_Store"
-
 if ! command -v dotnet >/dev/null 2>&1; then
     echo "Error: the .NET 9 SDK is required, but 'dotnet' was not found." >&2
     echo "Install it from https://dotnet.microsoft.com/download/dotnet/9.0" >&2
@@ -44,5 +41,7 @@ if [[ "$uninstall" == true ]]; then
 fi
 
 echo "Building and installing Map Guide..."
+python3 "$project_dir/scripts/validate_localization.py" --english-only
 dotnet build "$project_file" --configuration Release "$@"
 echo "Map Guide installed successfully. Restart Slay the Spire 2 to load it."
+echo "Use English in the game's language settings for local English testing. No translations were changed."

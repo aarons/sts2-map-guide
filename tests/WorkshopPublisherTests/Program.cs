@@ -1,0 +1,172 @@
+using System.Text.Json;
+using WorkshopLocalization;
+
+var tests = new (string Name, Action Test)[]
+{
+    ("unchanged release skips all submissions", () => WithFixture((release, steam, publisher, state) =>
+    {
+        Assert(publisher.Run(release, null) == 0);
+        var first = steam.Calls.ToArray();
+        Assert(steam.ContentUploads == 1);
+        Assert(first.Count(c => c.StartsWith("listing:")) == 3);
+        Assert(publisher.Run(release, null) == 0);
+        Assert(steam.Calls.SequenceEqual(first));
+        Assert(Directory.GetFiles(Path.Combine(state, "backups"), "*.json", SearchOption.AllDirectories).Length == 5);
+    })),
+    ("partial listing failure continues and targeted retry excludes content", () => WithFixture((release, steam, publisher, state) =>
+    {
+        steam.FailLanguage = "japanese";
+        Assert(publisher.Run(release, null) == 1);
+        Assert(steam.Text.ContainsKey("french"));
+        var receipt = File.ReadAllText(Path.Combine(state, "3796995909-123.json"));
+        Assert(!receipt.Contains("japanese"));
+        steam.FailLanguage = null;
+        steam.Calls.Clear();
+        Assert(publisher.Run(release, "japanese") == 0);
+        Assert(steam.Calls.SequenceEqual(new[] { "listing:japanese" }));
+        Assert(steam.ContentUploads == 1);
+        steam.Calls.Clear();
+        Assert(publisher.Run(release, null) == 0);
+        Assert(steam.Calls.Count == 0);
+    })),
+    ("lost content response reconciles the committed Steam fingerprint", () => WithFixture((release, steam, publisher, state) =>
+    {
+        steam.LoseContentResponse = true;
+        Throws<TimeoutException>(() => publisher.Run(release, null));
+        Assert(steam.ContentUploads == 1);
+        steam.LoseContentResponse = false;
+        Assert(publisher.Run(release, null) == 0);
+        Assert(steam.ContentUploads == 1);
+    })),
+    ("failed dependency reconciliation retries without repeating content", () => WithFixture((release, steam, publisher, state) =>
+    {
+        steam.FailDependencies = true;
+        Throws<IOException>(() => publisher.Run(release, null));
+        steam.FailDependencies = false;
+        Assert(publisher.Run(release, null) == 0);
+        Assert(steam.ContentUploads == 1);
+        Assert(steam.Dependencies.SequenceEqual(new ulong[] { 42 }));
+    })),
+    ("readback mismatch never records success", () => WithFixture((release, steam, publisher, state) =>
+    {
+        steam.IgnoreLanguage = "japanese";
+        Assert(publisher.Run(release, "japanese") == 1);
+        Assert(!File.Exists(Path.Combine(state, "3796995909-123.json")));
+        steam.IgnoreLanguage = null;
+        Assert(publisher.Run(release, "japanese") == 0);
+        Assert(steam.Calls.Count(c => c == "listing:japanese") == 2);
+        Assert(steam.ContentUploads == 0);
+    })),
+    ("remote edits are reconciled despite a local receipt", () => WithFixture((release, steam, publisher, state) =>
+    {
+        Assert(publisher.Run(release, null) == 0);
+        steam.Text["japanese"] = ("remote edit", "remote edit");
+        steam.Calls.Clear();
+        Assert(publisher.Run(release, "japanese") == 0);
+        Assert(steam.Calls.SequenceEqual(new[] { "listing:japanese" }));
+    })),
+    ("fallback identical to English is explicitly published once", () => WithFixture((release, steam, publisher, state) =>
+    {
+        var english = release.Listings[0];
+        release.Listings[1] = release.Listings[1] with { Title = english.Title, Description = english.Description };
+        steam.Text["english"] = (english.Title, english.Description);
+        Assert(publisher.Run(release, "japanese") == 0);
+        Assert(steam.Calls.SequenceEqual(new[] { "listing:japanese" }));
+        Assert(publisher.Run(release, "japanese") == 0);
+        Assert(steam.Calls.Count == 1);
+    })),
+    ("wrong owner or app is rejected before mutations", () => WithFixture((release, steam, publisher, state) =>
+    {
+        steam.Owner = 999;
+        Throws<InvalidOperationException>(() => publisher.Run(release, null));
+        Assert(steam.Calls.Count == 0);
+        steam.Owner = 123;
+        steam.AppId = 480;
+        Throws<InvalidOperationException>(() => publisher.Run(release, "japanese"));
+        Assert(steam.Calls.Count == 0);
+    })),
+    ("unexpected English overwrite is detected", () => WithFixture((release, steam, publisher, state) =>
+    {
+        steam.OverwriteEnglish = true;
+        Throws<InvalidOperationException>(() => publisher.Run(release, "japanese"));
+    })),
+    ("invalid selected language is rejected before mutations", () => WithFixture((release, steam, publisher, state) =>
+    {
+        Throws<ArgumentException>(() => publisher.Run(release, "unknown"));
+        Assert(steam.Calls.Count == 0);
+    })),
+};
+foreach (var (name, test) in tests)
+{
+    test();
+    Console.WriteLine("PASS " + name);
+}
+Console.WriteLine($"{tests.Length} publisher regression checks passed without Steam.");
+
+static void Assert(bool condition)
+{
+    if (!condition) throw new Exception("Assertion failed");
+}
+
+static void Throws<T>(Action action) where T : Exception
+{
+    try { action(); }
+    catch (T) { return; }
+    throw new Exception($"Expected {typeof(T).Name}");
+}
+
+static void WithFixture(Action<PreparedRelease, FakeSteam, Publisher, string> test)
+{
+    var state = Path.Combine(Path.GetTempPath(), "map-guide-publish-test-" + Guid.NewGuid().ToString("N"));
+    var release = new PreparedRelease
+    {
+        Workspace = "unused by fake adapter", ItemId = 3796995909, ContentFingerprint = new string('a', 64),
+        Settings = JsonSerializer.SerializeToElement(new { visibility = "public", dependencies = new[] { 42UL } }),
+        Listings = [new("english", "eng", "Map Guide", "English description"),
+            new("japanese", "jpn", "マップガイド", "Japanese description"),
+            new("french", "fra", "Guide", "French description")]
+    };
+    var steam = new FakeSteam();
+    var publisher = new Publisher(steam, state, _ => { });
+    try { test(release, steam, publisher, state); }
+    finally { if (Directory.Exists(state)) Directory.Delete(state, recursive: true); }
+}
+
+sealed class FakeSteam : IWorkshopClient
+{
+    public ulong UserId => 123;
+    public ulong Owner = 123;
+    public uint AppId = 2868840;
+    public Dictionary<string, (string Title, string Description)> Text = new()
+    { ["english"] = ("old bilingual title", "old bilingual description") };
+    public List<string> Calls = [];
+    public string Metadata = "";
+    public ulong[] Dependencies = [];
+    public int ContentUploads;
+    public string? FailLanguage, IgnoreLanguage;
+    public bool LoseContentResponse, FailDependencies, OverwriteEnglish;
+    public RemoteItem Read(ulong itemId, string language)
+    {
+        var text = Text.GetValueOrDefault(language, Text["english"]);
+        return new(itemId, AppId, Owner, text.Title, text.Description, Metadata, Dependencies, [], []);
+    }
+    public void UploadContent(PreparedRelease release, RemoteItem previous)
+    {
+        Calls.Add("content"); ContentUploads++; Metadata = release.Marker;
+        if (LoseContentResponse) throw new TimeoutException("Simulated committed upload with lost response");
+    }
+    public void ReconcileDependencies(ulong itemId, ulong[] previous, ulong[] desired)
+    {
+        Calls.Add("dependencies");
+        if (FailDependencies) throw new IOException("Simulated dependency failure");
+        Dependencies = desired;
+    }
+    public void UploadListing(ulong itemId, Listing listing)
+    {
+        Calls.Add("listing:" + listing.Language);
+        if (FailLanguage == listing.Language) throw new IOException("Simulated submission failure");
+        if (IgnoreLanguage != listing.Language) Text[listing.Language] = (listing.Title, listing.Description);
+        if (OverwriteEnglish) Text["english"] = (listing.Title, listing.Description);
+    }
+    public void Dispose() { }
+}

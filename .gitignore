@@ -2,6 +2,12 @@ references/
 bin/
 obj/
 workshop/content/
+workshop/prepared/
+workshop/.prepared-manifest.sha256
+workshop/.package-*/
+workshop/.workflow.lock
+workshop/.release-state/
+__pycache__/
 /archive/
 mod-uploader.log
 .godot/

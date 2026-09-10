@@ -1,9 +1,7 @@
 """Exercise the offline C# command with isolated workspaces; never invoke Steam."""
 
 import json
-import os
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 import unittest
@@ -116,40 +114,6 @@ class WorkshopLocalizationTests(unittest.TestCase):
             with self.subTest(args=args):
                 self.run_command(*args, success=False)
 
-
-class ReleasePreflightTests(unittest.TestCase):
-    def test_preflight_runs_before_packaging_and_stops_release_on_failure(self):
-        for preflight_status in (0, 1):
-            with self.subTest(preflight_status=preflight_status), tempfile.TemporaryDirectory() as temp:
-                root = Path(temp)
-                shutil.copy2(ROOT / "release.sh", root / "release.sh")
-                (root / "workshop").mkdir()
-                (root / "workshop/image.png").touch()
-                uploader = root / "references/ModUploader-osx-arm64/ModUploader"
-                uploader.parent.mkdir(parents=True)
-                binaries = root / "fake-bin"
-                binaries.mkdir()
-                log = root / "calls.txt"
-                for path, body in (
-                    (binaries / "dotnet", f'echo "preflight $*" >> "$CALL_LOG"\nexit {preflight_status}\n'),
-                    (root / "package.sh", 'echo "package $*" >> "$CALL_LOG"\n'),
-                    (uploader, 'echo "upload $*" >> "$CALL_LOG"\n'),
-                ):
-                    path.write_text("#!/bin/sh\n" + body)
-                    path.chmod(0o755)
-                result = subprocess.run(["bash", str(root / "release.sh"), "-p:InstallMod=false"],
-                                        capture_output=True, text=True,
-                                        env={**os.environ, "PATH": f"{binaries}:{os.environ['PATH']}",
-                                             "CALL_LOG": str(log)})
-                self.assertEqual(result.returncode, preflight_status, result.stdout + result.stderr)
-                calls = log.read_text().splitlines()
-                self.assertIn("WorkshopLocalization.csproj --configuration Release -- validate --workspace", calls[0])
-                if preflight_status:
-                    self.assertEqual(len(calls), 1)
-                else:
-                    self.assertEqual(len(calls), 3)
-                    self.assertEqual(calls[1], "package -p:InstallMod=false")
-                    self.assertEqual(calls[2], f"upload upload -w {root}/workshop")
 
 
 if __name__ == "__main__":

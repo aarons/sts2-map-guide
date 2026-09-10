@@ -15,8 +15,9 @@ def unique_keys(pairs):
     return result
 
 
-def supported_languages():
-    path = Path(__file__).resolve().parents[1] / "supported-languages.json"
+def supported_languages(root=None):
+    root = root or Path(__file__).resolve().parents[1]
+    path = root / "supported-languages.json"
     catalog = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
     if not isinstance(catalog, dict) or len(catalog) != 14 or any(
         not re.fullmatch(r"[a-z]{3}", game)
@@ -27,21 +28,49 @@ def supported_languages():
     return catalog
 
 
-def validate():
-    root = Path(__file__).resolve().parents[1]
+def read_table(path):
+    table = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
+    if not isinstance(table, dict) or not table:
+        raise ValueError(f"{path}: expected a nonempty object")
+    for key, value in table.items():
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{path}: {key} must contain nonempty text")
+    return table
+
+
+def validate_game_table(table, english, source):
+    missing, extra = english.keys() - table.keys(), table.keys() - english.keys()
+    if missing or extra:
+        raise ValueError(f"{source}: missing {sorted(missing)}, extra {sorted(extra)}")
+
+
+def validate_english_keys(root, english):
+    menu = (root / "MapGuideCode" / "MapGuideSettingsMenu.cs").read_text(encoding="utf-8")
+    used = set(re.findall(r'Localize\("([^"]+)"\)', menu))
+    expected = set(english)
+    if used != expected:
+        raise ValueError(f"Settings keys: missing translations {sorted(used - expected)}, "
+                         f"unused translations {sorted(expected - used)}")
+
+
+def validate_workshop_table(table, source):
+    if set(table) != {"title", "description"}:
+        raise ValueError(f"{source}: expected exactly title and description")
+    # Match tools/WorkshopLocalization/ListingFiles.cs, including UTF-8 byte limits.
+    for key, limit in (("title", 128), ("description", 7999)):
+        if "\0" in table[key] or len(table[key].encode("utf-8")) > limit:
+            raise ValueError(f"{source}: {key} must have no NUL and at most {limit} UTF-8 bytes")
+
+
+def validate(root=None):
+    root = root or Path(__file__).resolve().parents[1]
     translations = {}
     for path in sorted((root / "localization").glob("*.json")):
-        table = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
-        if not isinstance(table, dict) or not table:
-            raise ValueError(f"{path.name}: expected a nonempty object")
-        for key, value in table.items():
-            if not isinstance(value, str) or not value.strip():
-                raise ValueError(f"{path.name}: {key} must contain nonempty text")
-        translations[path.stem] = table
+        translations[path.stem] = read_table(path)
 
     if "eng" not in translations:
         raise ValueError("eng.json is required for fallback text")
-    supported = supported_languages()
+    supported = supported_languages(root)
     missing_languages = supported.keys() - translations.keys()
     extra_languages = translations.keys() - supported.keys()
     if missing_languages or extra_languages:
@@ -49,21 +78,22 @@ def validate():
                          f"unsupported {sorted(extra_languages)}")
     expected = set(translations["eng"])
     for language, table in translations.items():
-        missing, extra = expected - table.keys(), table.keys() - expected
-        if missing or extra:
-            raise ValueError(f"{language}: missing {sorted(missing)}, extra {sorted(extra)}")
+        validate_game_table(table, translations["eng"], language)
 
-    menu = (root / "MapGuideCode" / "MapGuideSettingsMenu.cs").read_text(encoding="utf-8")
-    used = set(re.findall(r'Localize\("([^"]+)"\)', menu))
-    if used != expected:
-        raise ValueError(f"Settings keys: missing translations {sorted(used - expected)}, "
-                         f"unused translations {sorted(expected - used)}")
+    validate_english_keys(root, translations["eng"])
     print(f"Validated {len(expected)} settings keys in {len(translations)} languages.")
 
 
 if __name__ == "__main__":
     try:
-        validate()
+        if sys.argv[1:] == ["--english-only"]:
+            root = Path(__file__).resolve().parents[1]
+            validate_english_keys(root, read_table(root / "localization/eng.json"))
+            print("Validated English settings keys. Other translations were not checked or changed.")
+        elif sys.argv[1:]:
+            raise ValueError("Usage: validate_localization.py [--english-only]")
+        else:
+            validate()
     except (ValueError, OSError) as error:
         print(f"Localization validation failed: {error}", file=sys.stderr)
         sys.exit(1)

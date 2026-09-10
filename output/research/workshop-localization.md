@@ -1,4 +1,28 @@
+**Implementation follow-up**
+
+The four-command workflow is now implemented. `install.sh` validates English without
+changing translations or Workshop sources. `package.sh` requires current translation
+reviews, generates the English manifest from `workshop/settings.json` and the English
+listing, and freezes all languages, content, images, and the built publisher under
+`workshop/prepared/`. `release.sh` validates that snapshot and launches the prepared
+C# publisher without rebuilding or translating. It supports per-language retries,
+Steam-side content fingerprints, ownership checks, backups, and listing readback.
+Offline regression checks cover the release boundaries and failure recovery; live
+Steam publication has not been exercised during implementation. The historical
+research and first-pass status below describe the earlier state.
+
+---
+
 **Status**
+
+Follow-up: `update-localizations.sh` now reviews both in-game and Workshop text
+using independent English/translation content fingerprints in
+`localization-review.json`. Separate prompts emphasize natural, readable language.
+`--force` reviews all translations; `--check` reports validation and freshness
+without model calls or edits. Initial fingerprints for all 26 non-English files
+were populated after maintainer confirmation that the translations were current,
+without model calls. Subsequent records are saved after each successful validated
+review. Packaging and release integration remain pending.
 
 • Implemented the first pass:
 
