@@ -102,9 +102,9 @@ internal sealed class SteamWorkshopClient : IWorkshopClient
             var count = SteamUGC.GetQueryUGCNumAdditionalPreviews(handle, 0);
             for (uint i = 0; i < count; i++)
             {
-                Require(SteamUGC.GetQueryUGCAdditionalPreview(handle, 0, i, out _, 10000,
+                Require(SteamUGC.GetQueryUGCAdditionalPreview(handle, 0, i, out var url, 10000,
                     out var name, 10000, out var type), "preview results");
-                previews.Add(new Preview(name, (int)type));
+                previews.Add(new Preview(name, (int)type, url));
             }
             return new RemoteItem(details.m_nPublishedFileId.m_PublishedFileId, details.m_nConsumerAppID.m_AppId,
                 details.m_ulSteamIDOwner, details.m_rgchTitle, details.m_rgchDescription, metadata ?? "",
@@ -176,25 +176,59 @@ internal sealed class SteamWorkshopClient : IWorkshopClient
             settings.TryGetProperty("maxBranch", out var max) ? max.GetString()! : ""), "required game versions");
         Require(SteamUGC.SetItemContent(handle, Path.Combine(release.Workspace, "content")), "mod content");
         Require(SteamUGC.SetItemPreview(handle, Path.Combine(release.Workspace, "image.png")), "thumbnail");
-        var retained = new HashSet<int>();
-        foreach (var path in Directory.GetFiles(Path.Combine(release.Workspace, "previews")).Order(StringComparer.Ordinal))
-        {
-            var index = Array.FindIndex(previous.Previews, p => p.Name == Path.GetFileName(path)
-                && p.Type == (int)EItemPreviewType.k_EItemPreviewType_Image);
-            if (index >= 0)
-            {
-                Require(SteamUGC.UpdateItemPreviewFile(handle, (uint)index, path), "update preview");
-                retained.Add(index);
-            }
-            else Require(SteamUGC.AddItemPreviewFile(handle, path, EItemPreviewType.k_EItemPreviewType_Image), "add preview");
-        }
-        // Descending indices keep removals from changing the indices still to remove.
-        for (var i = previous.Previews.Length - 1; i >= 0; i--)
-            if (previous.Previews[i].Type == (int)EItemPreviewType.k_EItemPreviewType_Image && !retained.Contains(i))
-                Require(SteamUGC.RemoveItemPreview(handle, (uint)i), "remove preview");
+        SetPreviews(handle, release, previous);
         // This marker is committed with the content. A lost local receipt cannot cause a repeat upload.
         Require(SteamUGC.SetItemMetadata(handle, release.Marker), "release fingerprint");
         Submit(handle, settings.TryGetProperty("changeNote", out var note) ? note.GetString() : null, "upload shared content");
+    }
+
+    private static void SetPreviews(UGCUpdateHandle_t handle, PreparedRelease release, RemoteItem previous)
+    {
+        foreach (var change in PreviewGallery.Plan(previous.Previews, PreviewGallery.Files(release)))
+        {
+            if (change.Path == null)
+                Require(SteamUGC.RemoveItemPreview(handle, (uint)change.Index!.Value), "remove preview");
+            else if (change.Index is int index)
+                Require(SteamUGC.UpdateItemPreviewFile(handle, (uint)index, change.Path), $"update preview {change.Path}");
+            else
+                Require(SteamUGC.AddItemPreviewFile(handle, change.Path, EItemPreviewType.k_EItemPreviewType_Image), $"add preview {change.Path}");
+        }
+    }
+
+    public void UploadPreviews(PreparedRelease release, RemoteItem previous)
+    {
+        var handle = Start(release.ItemId);
+        SetPreviews(handle, release, previous);
+        Submit(handle, null, "upload shared previews");
+    }
+
+    public void VerifyPreviewDownloads(Preview[] previews)
+    {
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+        foreach (var preview in previews.Where(p => p.Type == PreviewGallery.ImageType))
+        {
+            try
+            {
+                if (!Uri.TryCreate(preview.Url, UriKind.Absolute, out var uri) || uri.Scheme != "https")
+                    throw new IOException("Steam returned no HTTPS image URL");
+                using var response = http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead).GetAwaiter().GetResult();
+                response.EnsureSuccessStatusCode();
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+                using var stream = response.Content.ReadAsStream();
+                var header = new byte[16];
+                stream.ReadExactlyAsync(header, timeout.Token).AsTask().GetAwaiter().GetResult();
+                if (!(header[0] == 0xff && header[1] == 0xd8 && header[2] == 0xff)
+                    && !header.AsSpan(0, 8).SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 })
+                    && !header.AsSpan(0, 6).SequenceEqual("GIF87a"u8)
+                    && !header.AsSpan(0, 6).SequenceEqual("GIF89a"u8))
+                    throw new IOException("Steam URL did not return a supported image");
+            }
+            catch (Exception error) when (error is HttpRequestException or IOException or OperationCanceledException)
+            {
+                throw new IOException($"Preview '{preview.Name}' could not be downloaded: {error.Message}. "
+                    + "Steam may still be processing it; retry ./release.sh --previews-only if it remains missing.", error);
+            }
+        }
     }
 
     public void ReconcileDependencies(ulong itemId, ulong[] previous, ulong[] desired)

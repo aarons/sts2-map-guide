@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace WorkshopLocalization;
 
-internal sealed record Preview(string Name, int Type);
+internal sealed record Preview(string Name, int Type, string Url = "");
 internal sealed record RemoteItem(ulong ItemId, uint AppId, ulong Owner, string Title, string Description,
     string Metadata, ulong[] Dependencies, uint[] Descriptors, Preview[] Previews);
 
@@ -13,6 +13,8 @@ internal interface IWorkshopClient : IDisposable
     ulong UserId { get; }
     RemoteItem Read(ulong itemId, string language);
     void UploadContent(PreparedRelease release, RemoteItem previous);
+    void UploadPreviews(PreparedRelease release, RemoteItem previous);
+    void VerifyPreviewDownloads(Preview[] previews);
     void ReconcileDependencies(ulong itemId, ulong[] previous, ulong[] desired);
     void UploadListing(ulong itemId, Listing listing);
 }
@@ -91,8 +93,18 @@ internal sealed class Publisher(IWorkshopClient client, string stateDirectory, A
         return remote;
     }
 
-    public int Run(PreparedRelease release, string? language)
+    private void VerifyPreviews(PreparedRelease release, RemoteItem remote)
     {
+        if (!PreviewGallery.Matches(release, remote))
+            throw new InvalidOperationException("Steam preview filenames or order did not match the prepared gallery. Retry ./release.sh --previews-only.");
+        client.VerifyPreviewDownloads(remote.Previews);
+        log($"Verified {PreviewGallery.Files(release).Length} shared preview images in filename order.");
+    }
+
+    public int Run(PreparedRelease release, string? language, bool previewsOnly = false)
+    {
+        if (previewsOnly && language != null)
+            throw new ArgumentException("--previews-only cannot be combined with --language: the gallery is shared.");
         if (language != null && !release.Listings.Any(l => l.Language == language))
             throw new ArgumentException($"No prepared translation for {language}.");
         Directory.CreateDirectory(stateDirectory);
@@ -108,10 +120,28 @@ internal sealed class Publisher(IWorkshopClient client, string stateDirectory, A
         var englishBefore = Read(release.ItemId, "english");
         var englishExpected = new Listing("english", "eng", englishBefore.Title, englishBefore.Description);
 
+        if (previewsOnly)
+        {
+            Backup(release, "previews", englishBefore);
+            client.UploadPreviews(release, englishBefore);
+            var after = Read(release.ItemId, "english");
+            VerifyPreviews(release, after);
+            if (!Matches(after, englishExpected) || after.Metadata != englishBefore.Metadata)
+                throw new InvalidOperationException("Listing or content metadata changed during preview-only publication.");
+            return 0;
+        }
+
         if (language == null)
         {
             if (englishBefore.Metadata == release.Marker)
+            {
                 log("Skip shared content: Steam already has this prepared content fingerprint.");
+                if (!PreviewGallery.Matches(release, englishBefore))
+                {
+                    Backup(release, "previews", englishBefore);
+                    client.UploadPreviews(release, englishBefore);
+                }
+            }
             else
             {
                 Backup(release, "content", englishBefore);
@@ -120,6 +150,7 @@ internal sealed class Publisher(IWorkshopClient client, string stateDirectory, A
                     throw new InvalidOperationException("Content upload could not be verified. Rerun release to reconcile with Steam.");
                 log("Verified shared content upload.");
             }
+            VerifyPreviews(release, Read(release.ItemId, "english"));
             if (release.Settings.TryGetProperty("dependencies", out var dependencies))
             {
                 var current = Read(release.ItemId, "english");

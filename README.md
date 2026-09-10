@@ -58,6 +58,8 @@ Prefer “ahead” and “behind” in player-facing text to avoid ambiguity abo
 
 ## Development Setup
 
+For architecture, reusable implementation patterns, and localization notes for future mods, see the [modding reference](documentation/modding-guide.md).
+
 Requires a Steam installation of Slay the Spire 2 and the [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0).
 
 ```sh
@@ -107,7 +109,7 @@ The `workshop/` directory separates editable sources from generated review files
 | `localizations/english.json` | Editable English title and description; the source for translations. |
 | `localizations/<steam-language>.json` | Editable translated titles and descriptions. |
 | `settings.json` | Editable shared publishing settings and change note. |
-| `image.png`, `previews/` | Source thumbnail and preview images, each less than 1 MB. Packaging excludes Finder metadata. Removing a source preview image removes it from Steam on the next content update; existing video previews are preserved. |
+| `image.png`, `previews/` | Source thumbnail and preview images, each less than 1 MB. The gallery is shared by all listing languages and follows filename order (`01-legend-a.jpg`, `01-legend-b.jpg`, `02-settings-a.png`, `02-settings-b.png`). Packaging excludes Finder metadata. Removed source previews are removed on the next full or preview-only release; existing video previews are preserved. |
 | `mod_id.txt` | Existing Workshop item ID; keep this file. |
 | `workshop.json` | Generated English manifest for review. Edit its source files, then package again. |
 | `content/` | Generated review copy of the mod DLL and metadata; includes all in-game languages. |
@@ -127,11 +129,14 @@ With Steam running and signed in to the publishing account:
 ./release.sh --language japanese       # Only Japanese title/description; no content upload.
 ./release.sh --language schinese       # Only Simplified Chinese title/description.
 ./release.sh --dry-run --language japanese
+./release.sh --previews-only            # Reupload the shared gallery in filename order.
 ```
 
 Use Steam language codes from `supported-languages.json`. `spanish` is Castilian Spanish; `latam` is Latin American Spanish. These are localized titles and descriptions on **one Workshop item**, sharing one mod download. Every listing update explicitly sets its Steam language, including English. It does not upload content, change images, or add change notes.
 
 The publisher verifies the item ID, game, and owning Steam account before mutations. It saves returned text and metadata before changing them, reads back each localized update before recording success, and checks English at the end to detect accidental language overwrites. A listing failure is reported with a nonzero exit code while other languages continue; retry all languages or only the failed language. Previously verified languages are skipped only after checking that the live text still matches. An absent language may return English fallback, so a non-English language is explicitly submitted at least once even if its text equals English.
+
+Full releases also check preview filenames and order, and request each image URL to catch missing images. Missing or out-of-order gallery entries are uploaded even when the content fingerprint is unchanged. Use `./release.sh --previews-only` to force all prepared gallery images to upload again, including entries whose filenames already match. This leaves the main thumbnail, mod content, translations, change notes, and content fingerprint untouched. It cannot be combined with `--language`, because every language shares the gallery. After changing the publisher or source images, run `./package.sh` and review `./release.sh --dry-run --previews-only` first. Steam image delivery can lag behind a successful upload; a failed download check is reported as a failure instead of declaring the gallery verified.
 
 Shared content uses a fingerprint stored in Steam item metadata in the same submission as the content. Once Steam reports that fingerprint, a retry skips the content upload and change note, including when a previous submission succeeded but its response was lost locally. Dependencies are reconciled separately so a dependency failure does not repeat the content upload. Listing-only changes do not change the content fingerprint. This marker assumes content is managed through this workflow; an external uploader can change content without updating it. A timeout may leave a Steam operation in flight: let it finish before retrying, and inspect any reported verification failures.
 

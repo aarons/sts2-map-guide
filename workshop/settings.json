@@ -1,7 +1,7 @@
 {
   "visibility": "public",
-  "changeNote": "1.1.0\n- Added a settings menu accessible from the gear at the bottom-right of the map legend.\n- Choose to show or hide zeroes, with side-by-side previews of each option.\n- Showing zeroes respects your encounter filters\n- Added Simplified Chinese settings text and tooltips that follow the game's language setting.\n- Added localizations for all 14 supported languages, with settings text and tooltips that follow the game's language setting.",
-  "tags": [],
+  "changeNote": "1.1.1\n- Added QoL and Utility categorization tags to the Steam Workshop listing.",
+  "tags": ["QoL", "Utility"],
   "dependencies": [],
   "contentDescriptors": []
 }

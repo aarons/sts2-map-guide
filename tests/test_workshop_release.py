@@ -115,7 +115,7 @@ class WorkshopReleaseTests(unittest.TestCase):
     def test_release_only_launches_prebuilt_publisher_and_forwards_language(self):
         self.package()
         with patch.object(workflow.subprocess, "run", return_value=subprocess.CompletedProcess([], 1)) as run:
-            status = workflow.release(self.root, argparse.Namespace(language="japanese", dry_run=False))
+            status = workflow.release(self.root, argparse.Namespace(language="japanese", dry_run=False, previews_only=False))
             self.assertEqual(status, 1)
             command = run.call_args.args[0]
             self.assertEqual(command[0], "dotnet")
@@ -123,6 +123,12 @@ class WorkshopReleaseTests(unittest.TestCase):
             self.assertIn("publish", command)
             self.assertEqual(command[-2:], ["--language", "japanese"])
             self.assertFalse(any(word in command for word in ("run", "build", "package", "update-localizations.sh")))
+
+    def test_preview_only_release_forwards_option_without_building(self):
+        self.package()
+        with patch.object(workflow.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)) as run:
+            workflow.release(self.root, argparse.Namespace(language=None, dry_run=True, previews_only=True))
+            self.assertEqual(run.call_args.args[0][-2:], ["--dry-run", "--previews-only"])
 
     def test_release_shell_dry_run_never_builds_or_invokes_updater(self):
         self.package()

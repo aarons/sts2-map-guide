@@ -2,8 +2,11 @@
   "title": "Map Guide",
   "description": "This mod shows a count of the encounters that can be reached from any point on the map, so that you don’t have to scroll up and down.\n\nIf you are hunting elites, then pick the highest elite count to guarantee visiting the most possible on the map. Numbers in gold represent the highest count from that row.\n\nThe list can be filtered by selecting encounter types on the map legend on the right. With nothing selected, all encounter types are shown.\n\nYou can always achieve at least one of the maximums listed, but you may need to decide which one you prefer. For example, a point on the map showing 3 campfires and 3 elites may lead to a fork where you must choose between maximizing either 3 elites or 3 campfires.\n\nIt’s always nice to hear from people. If you have feedback, please let me know!",
   "visibility": "public",
-  "changeNote": "1.1.0\n- Added a settings menu accessible from the gear at the bottom-right of the map legend.\n- Choose to show or hide zeroes, with side-by-side previews of each option.\n- Showing zeroes respects your encounter filters\n- Added Simplified Chinese settings text and tooltips that follow the game's language setting.\n- Added localizations for all 14 supported languages, with settings text and tooltips that follow the game's language setting.",
-  "tags": [],
+  "changeNote": "1.1.1\n- Added QoL and Utility categorization tags to the Steam Workshop listing.",
+  "tags": [
+    "QoL",
+    "Utility"
+  ],
   "dependencies": [],
   "contentDescriptors": []
 }

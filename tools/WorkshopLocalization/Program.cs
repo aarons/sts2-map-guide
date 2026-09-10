@@ -15,6 +15,7 @@ try
             validate and dry-run inspect source listing files offline.
             publish: publish a frozen workspace created by package.sh (all languages by default).
             publish --language CODE: update only that language, without uploading shared content.
+            publish --previews-only: reupload all shared gallery images in filename order.
             publish --dry-run: inspect the frozen release offline; no Steam connection or writes.
             publish requires --state-directory PATH outside the prepared workspace for receipts/backups.
             Prefer ./release.sh, which also checks source freshness and the English review copy.
@@ -29,6 +30,7 @@ try
     string? selectedLanguage = null;
     var requireAll = false;
     var offline = false;
+    var previewsOnly = false;
     string? stateDirectory = null;
     var seen = new HashSet<string>(StringComparer.Ordinal);
     for (var i = 1; i < args.Length; i++)
@@ -40,6 +42,7 @@ try
         {
             case "--require-all": requireAll = true; break;
             case "--dry-run": offline = true; break;
+            case "--previews-only": previewsOnly = true; break;
             case "--workspace":
             case "--state-directory":
             case "--language":
@@ -54,8 +57,10 @@ try
     }
     if (selectedLanguage != null && command == "validate")
         throw new ArgumentException("--language is only supported with dry-run or publish.");
-    if (command != "publish" && (offline || stateDirectory != null))
-        throw new ArgumentException("--dry-run and --state-directory require publish.");
+    if (command != "publish" && (offline || stateDirectory != null || previewsOnly))
+        throw new ArgumentException("--dry-run, --previews-only and --state-directory require publish.");
+    if (previewsOnly && selectedLanguage != null)
+        throw new ArgumentException("--previews-only cannot be combined with --language: the gallery is shared.");
 
     if (command == "publish")
     {
@@ -68,9 +73,11 @@ try
             {
                 mode = "offline-prepared-release", appId = 2868840,
                 publishedFileId = release.ItemId.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                sharedContent = selectedLanguage == null ? "compare Steam fingerprint, upload only if different" : "skip",
+                sharedContent = selectedLanguage == null && !previewsOnly ? "compare Steam fingerprint, upload only if different" : "skip",
+                previews = new { mode = previewsOnly ? "reupload" : selectedLanguage == null ? "reconcile and verify" : "skip",
+                    files = PreviewGallery.Files(release).Select(Path.GetFileName) },
                 release.ContentFingerprint,
-                updates = release.Listings.Where(l => selectedLanguage == null || l.Language == selectedLanguage),
+                updates = release.Listings.Where(l => !previewsOnly && (selectedLanguage == null || l.Language == selectedLanguage)),
                 note = "Live differences and ownership are checked only when publishing. No Steam connection was made."
             }, Publisher.JsonOptions));
             return 0;
@@ -80,7 +87,7 @@ try
             throw new ArgumentException("publish requires --state-directory outside the prepared workspace.");
         var native = Path.Combine(workspace, "publisher/libsteam_api.dylib");
         using var client = new SteamWorkshopClient(native);
-        return new Publisher(client, stateDirectory, Console.WriteLine).Run(release, selectedLanguage);
+        return new Publisher(client, stateDirectory, Console.WriteLine).Run(release, selectedLanguage, previewsOnly);
     }
 
     var catalog = ListingFiles.ReadLanguages();

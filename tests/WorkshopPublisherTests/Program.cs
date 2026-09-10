@@ -3,6 +3,47 @@ using WorkshopLocalization;
 
 var tests = new (string Name, Action Test)[]
 {
+    ("preview plan corrects old order and preserves video slots", () =>
+    {
+        Preview[] previous = [new("01-a.jpg", 0), new("video", 1), new("02-a.png", 0), new("01-b.jpg", 0), new("02-b.png", 0)];
+        var plan = PreviewGallery.Plan(previous, ["02-b.png", "01-b.jpg", "02-a.png", "01-a.jpg"]).ToArray();
+        Assert(plan.SequenceEqual(new PreviewChange[] { new(0, "01-a.jpg"), new(2, "01-b.jpg"), new(3, "02-a.png"), new(4, "02-b.png") }));
+        Assert(PreviewGallery.Plan(previous, ["01-a.jpg"]).SequenceEqual(new PreviewChange[]
+            { new(0, "01-a.jpg"), new(4, null), new(3, null), new(2, null) }));
+        Assert(PreviewGallery.Plan([], ["02-a.png", "01-a.jpg"]).SequenceEqual(new PreviewChange[]
+            { new(null, "01-a.jpg"), new(null, "02-a.png") }));
+    }),
+    ("preview-only retry uploads all images without content or translations", () => WithFixture((release, steam, publisher, state) =>
+    {
+        steam.Previews = [new("02-settings-b.png", 0), new("video", 1), new("01-legend-a.jpg", 0)];
+        Assert(publisher.Run(release, null, previewsOnly: true) == 0);
+        Assert(steam.Calls.SequenceEqual(new[] { "previews" }));
+        Assert(steam.ContentUploads == 0 && steam.Metadata == "");
+        Assert(steam.Previews.Any(p => p.Type == 1));
+        Assert(!File.Exists(Path.Combine(state, "3796995909-123.json")));
+        Assert(publisher.Run(release, null, previewsOnly: true) == 0);
+        Assert(steam.Calls.SequenceEqual(new[] { "previews", "previews" }));
+        Throws<ArgumentException>(() => publisher.Run(release, "english", previewsOnly: true));
+    })),
+    ("missing previews repair despite unchanged content fingerprint", () => WithFixture((release, steam, publisher, state) =>
+    {
+        Assert(publisher.Run(release, null) == 0);
+        steam.Previews = [];
+        steam.Calls.Clear();
+        Assert(publisher.Run(release, null) == 0);
+        Assert(steam.Calls.SequenceEqual(new[] { "previews" }));
+        Assert(steam.ContentUploads == 1);
+    })),
+    ("preview readback and download failures cannot report success", () => WithFixture((release, steam, publisher, state) =>
+    {
+        steam.IgnorePreviews = true;
+        Throws<InvalidOperationException>(() => publisher.Run(release, null, previewsOnly: true));
+        steam.IgnorePreviews = false;
+        steam.FailPreviewDownload = true;
+        Throws<IOException>(() => publisher.Run(release, null, previewsOnly: true));
+        steam.FailPreviewDownload = false;
+        Assert(publisher.Run(release, null, previewsOnly: true) == 0);
+    })),
     ("unchanged release skips all submissions", () => WithFixture((release, steam, publisher, state) =>
     {
         Assert(publisher.Run(release, null) == 0);
@@ -118,9 +159,13 @@ static void Throws<T>(Action action) where T : Exception
 static void WithFixture(Action<PreparedRelease, FakeSteam, Publisher, string> test)
 {
     var state = Path.Combine(Path.GetTempPath(), "map-guide-publish-test-" + Guid.NewGuid().ToString("N"));
+    var workspace = Path.Combine(state, "workspace");
+    Directory.CreateDirectory(Path.Combine(workspace, "previews"));
+    foreach (var name in new[] { "02-settings-b.png", "01-legend-b.jpg", "01-legend-a.jpg", "02-settings-a.png" })
+        File.WriteAllText(Path.Combine(workspace, "previews", name), "fake image");
     var release = new PreparedRelease
     {
-        Workspace = "unused by fake adapter", ItemId = 3796995909, ContentFingerprint = new string('a', 64),
+        Workspace = workspace, ItemId = 3796995909, ContentFingerprint = new string('a', 64),
         Settings = JsonSerializer.SerializeToElement(new { visibility = "public", dependencies = new[] { 42UL } }),
         Listings = [new("english", "eng", "Map Guide", "English description"),
             new("japanese", "jpn", "マップガイド", "Japanese description"),
@@ -143,17 +188,34 @@ sealed class FakeSteam : IWorkshopClient
     public string Metadata = "";
     public ulong[] Dependencies = [];
     public int ContentUploads;
+    public Preview[] Previews = [];
+    public bool IgnorePreviews, FailPreviewDownload;
     public string? FailLanguage, IgnoreLanguage;
     public bool LoseContentResponse, FailDependencies, OverwriteEnglish;
     public RemoteItem Read(ulong itemId, string language)
     {
         var text = Text.GetValueOrDefault(language, Text["english"]);
-        return new(itemId, AppId, Owner, text.Title, text.Description, Metadata, Dependencies, [], []);
+        return new(itemId, AppId, Owner, text.Title, text.Description, Metadata, Dependencies, [], Previews);
     }
     public void UploadContent(PreparedRelease release, RemoteItem previous)
     {
         Calls.Add("content"); ContentUploads++; Metadata = release.Marker;
+        SetPreviews(release);
         if (LoseContentResponse) throw new TimeoutException("Simulated committed upload with lost response");
+    }
+    private void SetPreviews(PreparedRelease release)
+    {
+        if (IgnorePreviews) return;
+        Previews = Previews.Where(p => p.Type != 0).Concat(PreviewGallery.Files(release)
+            .Select(p => new Preview(Path.GetFileName(p), 0, "https://example.com/image"))).ToArray();
+    }
+    public void UploadPreviews(PreparedRelease release, RemoteItem previous)
+    {
+        Calls.Add("previews"); SetPreviews(release);
+    }
+    public void VerifyPreviewDownloads(Preview[] previews)
+    {
+        if (FailPreviewDownload) throw new IOException("Simulated missing image on Steam CDN");
     }
     public void ReconcileDependencies(ulong itemId, ulong[] previous, ulong[] desired)
     {

@@ -21,6 +21,14 @@ English is authoritative for listing content; do not substitute the
 generated workshop/workshop.json or expand the listing with unrelated README details.
 Use git history for $source if needed to understand changes.
 
+For every non-English listing, end the description with a separate paragraph
+that naturally translates this note into the target language:
+"My native language is English, and these translations were provided by AI.
+Corrections and improvements are always welcome!"
+This note is required even though it is absent from the English reference.
+Preserve a good existing translation of the note, keep it as the final paragraph,
+and include it exactly once.
+
 Write exactly the JSON keys title and description, in English's order, with
 nonempty string values, UTF-8 encoding, and no duplicate keys or NUL characters.
 Preserve placeholders, Steam BBCode/markup, link URLs, and paragraph breaks.

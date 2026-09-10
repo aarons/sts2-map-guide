@@ -235,6 +235,8 @@ def release(root, args):
         command.extend(["--language", args.language])
     if args.dry_run:
         command.append("--dry-run")
+    if args.previews_only:
+        command.append("--previews-only")
     # Launch only the already-built publisher. Never dotnet run/build or an updater.
     return subprocess.run(command, cwd=prepared / "publisher").returncode
 
@@ -244,7 +246,9 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("package").add_argument("build_args", nargs=argparse.REMAINDER)
     publish = commands.add_parser("release")
-    publish.add_argument("--language", help="publish only this Steam language, without uploading shared content")
+    selection = publish.add_mutually_exclusive_group()
+    selection.add_argument("--language", help="publish only this Steam language, without uploading shared content")
+    selection.add_argument("--previews-only", action="store_true", help="reupload the shared gallery in filename order without content or listing updates")
     publish.add_argument("--dry-run", action="store_true", help="check and describe the frozen snapshot without Steam")
     commands.add_parser("check")
     args = parser.parse_args()
