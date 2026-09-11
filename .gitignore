@@ -9,6 +9,7 @@ workshop/.workflow.lock
 workshop/.release-state/
 __pycache__/
 /archive/
+/output/recordings/
 mod-uploader.log
 .godot/
 
