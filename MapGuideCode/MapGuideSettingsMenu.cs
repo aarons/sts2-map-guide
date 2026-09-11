@@ -101,29 +101,7 @@ internal static class MapGuideSettingsMenu
         var options = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         options.AddThemeConstantOverride("separation", 12);
         scroll.AddChild(options);
-        var maximumScope = Text("", 0, 0, 26);
-        options.AddChild(maximumScope);
-        var scopeChoices = new HBoxContainer();
-        scopeChoices.AddThemeConstantOverride("separation", 16);
-        options.AddChild(scopeChoices);
-        var scopeGroup = new ButtonGroup();
-        var accessiblePaths = ScopeChoice(true, scopeGroup, out var accessibleHeading, out var refreshAccessible);
-        var allPaths = ScopeChoice(false, scopeGroup, out var allHeading, out var refreshAll);
-        scopeChoices.AddChild(accessiblePaths);
-        scopeChoices.AddChild(allPaths);
-        var zeroCounts = Text("", 0, 0, 26);
-        options.AddChild(zeroCounts);
-        var choices = new HBoxContainer();
-        choices.AddThemeConstantOverride("separation", 16);
-        options.AddChild(choices);
-
-        var group = new ButtonGroup();
-        var hide = Choice(false, group, out var hideHeading, out var refreshHide);
-        var show = Choice(true, group, out var showHeading, out var refreshShow);
-        choices.AddChild(hide);
-        choices.AddChild(show);
-
-        // Keep the color control last, beneath the examples it updates live.
+        // Keep the color controls first so they are visible without scrolling.
         var highlightColor = Text("", 0, 0, 26);
         options.AddChild(highlightColor);
         var colorControls = new HBoxContainer();
@@ -170,6 +148,29 @@ internal static class MapGuideSettingsMenu
             MouseFilter = Control.MouseFilterEnum.Ignore,
         };
         colorControls.AddChild(colorSwatch);
+
+        var maximumScope = Text("", 0, 0, 26);
+        options.AddChild(maximumScope);
+        var scopeChoices = new HBoxContainer();
+        scopeChoices.AddThemeConstantOverride("separation", 16);
+        options.AddChild(scopeChoices);
+        var scopeGroup = new ButtonGroup();
+        var accessiblePaths = ScopeChoice(true, scopeGroup, out var accessibleHeading, out var refreshAccessible);
+        var allPaths = ScopeChoice(false, scopeGroup, out var allHeading, out var refreshAll);
+        scopeChoices.AddChild(accessiblePaths);
+        scopeChoices.AddChild(allPaths);
+        var zeroCounts = Text("", 0, 0, 26);
+        options.AddChild(zeroCounts);
+        var choices = new HBoxContainer();
+        choices.AddThemeConstantOverride("separation", 16);
+        options.AddChild(choices);
+
+        var group = new ButtonGroup();
+        var hide = Choice(false, group, out var hideHeading, out var refreshHide);
+        var show = Choice(true, group, out var showHeading, out var refreshShow);
+        choices.AddChild(hide);
+        choices.AddChild(show);
+
         var colorSaveTimer = new Godot.Timer { OneShot = true, WaitTime = 0.35 };
         popup.AddChild(colorSaveTimer);
         var colorDirty = false;
@@ -329,7 +330,8 @@ internal static class MapGuideSettingsMenu
             var available = screen.GetViewportRect().Size - new Vector2(32, 32);
             scale = Mathf.Min(scale, Mathf.Min(available.X / MenuSize.X, available.Y / MenuSize.Y));
             popup.PopupCentered(new Vector2I((int)(MenuSize.X * scale), (int)(MenuSize.Y * scale)));
-            (MapGuideSettings.AccessiblePathsOnly ? accessiblePaths : allPaths).GrabFocus();
+            resetColor.GrabFocus();
+            scroll.ScrollVertical = 0;
         };
 
         void OnVisibilityChanged()
