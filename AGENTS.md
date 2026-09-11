@@ -1,5 +1,45 @@
 # General Principles
 
 - This mod has localizations for the game, as well as Steam Workshop entries. For new work, focus on making changes in English. A dedicated prompt will be used when we are ready to update localizations, except for changelogs as described below.
-- When modifying the changelog (`changeNote` in `workshop/settings.json`), order entries by player impact and importance, with the biggest or most important changes first.
-- Changelogs must include an English section followed by a Simplified Chinese section. Keep both sections in sync with the same entries and order, using clear, natural wording and existing in-game Chinese terminology where applicable. Update both sections whenever the changelog changes; no separate localization prompt is needed.
+
+# Changelog Format
+
+When modifying `changeNote` in `workshop/settings.json`:
+
+- Start with the version number on its own line, followed by a blank line.
+- Write a concise, high-level one-line summary in English. For releases with multiple items, follow it with a blank line and detailed `- ` bullet points, ordered by player impact and importance, biggest changes first.
+- Separate the English and Simplified Chinese text with `────────────────────` on its own line, with a blank line before and after it.
+- Follow the separator with the Simplified Chinese summary and corresponding bullet points. Keep both languages in sync with the same entries and order, using clear, natural wording and existing in-game Chinese terminology where applicable.
+- Do not include language labels such as "English" or "简体中文", and do not italicize the Chinese text.
+- For a release with only one item, use a short paragraph in each language and omit the bullet points.
+- Update both languages whenever the changelog changes; no separate localization prompt is needed.
+
+Multiple-item layout (placeholders below should be replaced with release text):
+
+```text
+1.1.0
+
+High-level English summary.
+
+- Most important detail.
+- Additional detail.
+
+────────────────────
+
+简体中文更新概述。
+
+- 最重要的详细更新内容。
+- 其他详细更新内容。
+```
+
+Single-item layout:
+
+```text
+1.3.0
+
+Added a highlight color slider in settings. Choose your own color, reset to gold, or turn highlighting off.
+
+────────────────────
+
+设置中新增高亮颜色滑块，可自选高亮颜色、恢复默认金色，或关闭高亮。
+```
