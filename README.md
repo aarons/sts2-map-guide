@@ -94,8 +94,7 @@ Use these four steps in order:
 
 ```sh
 ./install.sh                 # Validate English keys, build, and install locally for testing.
-./update-localizations.sh    # Review stale in-game and Workshop translations from English.
-./package.sh                 # Validate freshness and freeze a release for review; no upload.
+./package.sh                 # Update translations and freeze a release for review; no upload.
 ./release.sh --dry-run       # Inspect the prepared release offline.
 ./release.sh                 # Publish prepared content and all supported listing languages.
 ```
@@ -106,7 +105,7 @@ Edit `localization/eng.json` for in-game text and `workshop/localizations/englis
 
 Packaging requires Python 3, .NET 9, the game build dependencies, and the native Steam library from the complete [Mega Crit macOS ARM64 uploader](https://github.com/megacrit/sts2-mod-uploader), extracted to `references/ModUploader-osx-arm64/`. The C# publisher uses a pinned, vendored Steamworks.NET managed library; its provenance and license are in `tools/WorkshopLocalization/vendor/`. The current publishing platform is macOS. The existing item ID in `workshop/mod_id.txt` is required; this workflow updates an existing item and never creates another one.
 
-`package.sh` checks all 14 languages in both groups and their review fingerprints before building. It builds the mod without installing it, builds the publisher, and snapshots the listing translations, English manifest, images, native library, and runtime files. It also records hashes of the release inputs and all prepared files. A failed build or detected source change preserves the previous prepared release. Previous and new mod builds are archived as versioned ZIPs in `archive/`, preserving different builds with the same version.
+`package.sh` runs `update-localizations.sh` by default and stops if the update fails. Use `./package.sh --skip-localizations` to skip the update, for example after running `update-localizations.sh` separately with custom options. Additional MSBuild arguments are passed through as before. Packaging still checks all 14 languages in both groups and their review fingerprints before building, even when the update is skipped. It builds the mod without installing it, builds the publisher, and snapshots the listing translations, English manifest, images, native library, and runtime files. It also records hashes of the release inputs and all prepared files. A failed build or detected source change preserves the previous prepared release. Previous and new mod builds are archived as versioned ZIPs in `archive/`, preserving different builds with the same version.
 
 The `workshop/` directory separates editable sources from generated review files:
 
