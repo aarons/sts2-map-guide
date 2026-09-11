@@ -6,7 +6,7 @@ Map Guide is a Slay the Spire 2 mod that previews encounter counts along map rou
 
 Hover over a map node to see the maximum number of each encounter type available along routes starting there, including the hovered node itself. Each type is maximized independently: the elite and rest maximums may come from different routes after a branch.
 
-Gold counts mark the highest count for that encounter type among nodes in the same row, including ties. By default, this comparison includes only accessible destinations and the paths connected to them; unreachable or already visited nodes are not highlighted. Select **All paths** in settings to include all branches in the row. Zeroes are never highlighted.
+Highlighted counts mark the highest count for that encounter type among nodes in the same row, including ties. The default color is gold; settings let you change it or turn highlighting off. By default, this comparison includes only accessible destinations and the paths connected to them; unreachable or already visited nodes are not highlighted. Select **All paths** in settings to include all branches in the row. Zeroes are never highlighted.
 
 Click encounter types in the map legend to filter the guide; with nothing selected, all types are shown. Selections last for the current map screen, including closing and reopening it. By default, zero-count rows are hidden, and the guide disappears when no displayed type has encounters remaining.
 
@@ -16,7 +16,9 @@ The guide uses the game's room symbols and visual style, stays within the viewpo
 
 Open settings with the gear in the map legend to choose **Hide zeroes** (the default) or **Show zeroes**. Showing zeroes keeps all selected encounter types visible, even when their counts are zero. Changes apply immediately and persist across maps, runs, and restarts, separately from run saves.
 
-Under **Gold highlights**, choose **Accessible paths** (the default, on the left) or **All paths** (on the right). The illustrated cards show the same fork: the triangle marks your position, and the crossed-out branch is unreachable. Accessible paths fades that branch and highlights the best reachable count; All paths highlights its larger count. This changes the gold comparison, while encounter counts still follow the routes connected to the hovered node.
+Under **Compare paths**, choose **Accessible paths** (the default, on the left) or **All paths** (on the right). The illustrated cards show the same fork: the triangle marks your position, and the crossed-out branch is unreachable. Accessible paths fades that branch and highlights the best reachable count; All paths highlights its larger count. This changes the highlight comparison, while encounter counts still follow the routes connected to the hovered node.
+
+The **Highlight color** slider is the last settings option. Move it to preview colors in the existing illustrations. Click the power button beside it to toggle highlighting on or off. While off, the slider dims and all counts use their ordinary blue appearance without a highlight outline; turning it back on restores your chosen color. The small reset button on the left restores the original gold color and slider position without changing whether highlighting is enabled. Your color, highlighting toggle, and path comparison preferences persist across restarts.
 
 Accessible paths uses the map's own legal next destinations, including Winged Boots and custom movement effects that participate in the game's travel rules. Beyond those destinations it follows normal map connections; it does not simulate future jumps, future relic acquisitions, or spending movement charges. The comparison updates as the map updates its legal destinations.
 

@@ -95,7 +95,7 @@ internal static class MapPointEncounterPreview
                 accessibilityRevision = accessibility.Revision;
                 accessibleMaximums = CountRowMaximums(mapPoint.Point, countsByPoint, accessibility.Includes);
             }
-            // Unreachable and already visited nodes must never receive gold.
+            // Unreachable and already visited nodes must never be highlighted.
             return accessibility.Includes(mapPoint.Point) ? accessibleMaximums : new EncounterCounts();
         }
         var result = CreatePreview(counts, rowMaximums, MapLegendEncounterFilter.For(mapPoint),
@@ -165,13 +165,23 @@ internal static class MapPointEncounterPreview
         mapPoint.TreeExiting += CleanUp;
     }
 
-    internal static Control CreateIllustration(bool showZeroes)
+    internal static Control CreateIllustration(bool showZeroes, out Action refresh)
     {
         var counts = new EncounterCounts(2, 0, 0, 1, 3, 0);
-        var (preview, updateRows) = CreatePreview(counts, new EncounterCounts(3, 1, 1, 2, 4, 1),
+        var (preview, updateRows) = CreatePreview(counts, new EncounterCounts(3, 0, 0, 1, 3, 0),
             new MapLegendEncounterFilter(), showZeroes);
-        preview.Visible = updateRows();
+        refresh = () => preview.Visible = updateRows();
+        refresh();
         return preview;
+    }
+
+    internal static void StyleCount(Label label, bool isMaximum)
+    {
+        var highlighted = isMaximum && MapGuideSettings.HighlightEnabled;
+        label.AddThemeColorOverride("font_color", highlighted
+            ? MapGuideSettings.HighlightColor : MapGuideSettings.NormalCountColor);
+        label.AddThemeColorOverride("font_outline_color", MapGuideSettings.HighlightOutline);
+        label.AddThemeConstantOverride("outline_size", highlighted ? 4 : 0);
     }
 
     private static (Control Root, Func<bool> UpdateRows) CreatePreview(
@@ -238,15 +248,7 @@ internal static class MapPointEncounterPreview
             };
             label.AddThemeFontOverride("font", font);
             label.AddThemeFontSizeOverride("font_size", 24);
-            var isRowMaximum = count > 0 && count == rowMaximum;
-            label.AddThemeColorOverride("font_color",
-                isRowMaximum ? new Color("FFD36A") : new Color("294667"));
-            if (isRowMaximum)
-            {
-                // Keep gold readable against the light parchment background.
-                label.AddThemeColorOverride("font_outline_color", new Color("594019"));
-                label.AddThemeConstantOverride("outline_size", 4);
-            }
+            StyleCount(label, count > 0 && count == rowMaximum);
             label.AddThemeColorOverride("font_shadow_color", new Color(0f, 0f, 0f, 0.063f));
             label.AddThemeConstantOverride("shadow_offset_x", 1);
             label.AddThemeConstantOverride("shadow_offset_y", 1);
@@ -255,23 +257,25 @@ internal static class MapPointEncounterPreview
         }
 
         var previousMaximums = rowMaximums;
+        var previousHighlightPosition = MapGuideSettings.HighlightPosition;
+        var previousHighlightEnabled = MapGuideSettings.HighlightEnabled;
         var revision = -1;
         var previousShowZeroes = false;
         var visibleRows = 0;
         bool UpdateRows()
         {
             var maximums = maximumsProvider?.Invoke() ?? rowMaximums;
-            if (maximums != previousMaximums)
+            if (maximums != previousMaximums || previousHighlightPosition != MapGuideSettings.HighlightPosition
+                || previousHighlightEnabled != MapGuideSettings.HighlightEnabled)
             {
                 previousMaximums = maximums;
+                previousHighlightPosition = MapGuideSettings.HighlightPosition;
+                previousHighlightEnabled = MapGuideSettings.HighlightEnabled;
                 int[] values = [maximums.Unknown, maximums.Shop, maximums.Treasure,
                     maximums.RestSite, maximums.Monster, maximums.Elite];
                 for (var i = 0; i < labels.Count; i++)
                 {
-                    var gold = rows[i].Count > 0 && rows[i].Count == values[i];
-                    labels[i].AddThemeColorOverride("font_color", new Color(gold ? "FFD36A" : "294667"));
-                    labels[i].AddThemeColorOverride("font_outline_color", new Color("594019"));
-                    labels[i].AddThemeConstantOverride("outline_size", gold ? 4 : 0);
+                    StyleCount(labels[i], rows[i].Count > 0 && rows[i].Count == values[i]);
                 }
             }
             var showZeroes = showZeroesOverride ?? MapGuideSettings.ShowZeroes;

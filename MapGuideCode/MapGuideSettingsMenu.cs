@@ -95,6 +95,7 @@ internal static class MapGuideSettingsMenu
             Position = new Vector2(32, 120),
             Size = new Vector2(656, 630),
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
+            FollowFocus = true,
         };
         panel.AddChild(scroll);
         var options = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -106,8 +107,8 @@ internal static class MapGuideSettingsMenu
         scopeChoices.AddThemeConstantOverride("separation", 16);
         options.AddChild(scopeChoices);
         var scopeGroup = new ButtonGroup();
-        var accessiblePaths = ScopeChoice(true, scopeGroup, out var accessibleHeading);
-        var allPaths = ScopeChoice(false, scopeGroup, out var allHeading);
+        var accessiblePaths = ScopeChoice(true, scopeGroup, out var accessibleHeading, out var refreshAccessible);
+        var allPaths = ScopeChoice(false, scopeGroup, out var allHeading, out var refreshAll);
         scopeChoices.AddChild(accessiblePaths);
         scopeChoices.AddChild(allPaths);
         var zeroCounts = Text("", 0, 0, 26);
@@ -117,10 +118,72 @@ internal static class MapGuideSettingsMenu
         options.AddChild(choices);
 
         var group = new ButtonGroup();
-        var hide = Choice(false, group, out var hideHeading);
-        var show = Choice(true, group, out var showHeading);
+        var hide = Choice(false, group, out var hideHeading, out var refreshHide);
+        var show = Choice(true, group, out var showHeading, out var refreshShow);
         choices.AddChild(hide);
         choices.AddChild(show);
+
+        // Keep the color control last, beneath the examples it updates live.
+        var highlightColor = Text("", 0, 0, 26);
+        options.AddChild(highlightColor);
+        var colorControls = new HBoxContainer();
+        colorControls.AddThemeConstantOverride("separation", 12);
+        options.AddChild(colorControls);
+        var resetColor = new Button { Text = "↺", CustomMinimumSize = new Vector2(42, 42) };
+        StyleButton(resetColor);
+        resetColor.AddThemeFontSizeOverride("font_size", 26);
+        colorControls.AddChild(resetColor);
+        var highlightToggle = new Button
+        {
+            CustomMinimumSize = new Vector2(42, 42),
+            ToggleMode = true,
+            FocusMode = Control.FocusModeEnum.All,
+        };
+        StyleButton(highlightToggle);
+        // Draw a power symbol so all locales get the same icon and button width.
+        highlightToggle.Draw += () =>
+        {
+            var center = highlightToggle.Size / 2;
+            var ink = new Color(highlightToggle.ButtonPressed ? "FFD36A" : "A6ADB2");
+            highlightToggle.DrawArc(center, 10, Mathf.DegToRad(-50), Mathf.DegToRad(230), 32, ink, 2.5f, true);
+            highlightToggle.DrawLine(center + new Vector2(0, -13), center, ink, 2.5f, true);
+        };
+        highlightToggle.Toggled += _ => highlightToggle.QueueRedraw();
+        colorControls.AddChild(highlightToggle);
+        var colorSlider = new HSlider
+        {
+            MinValue = 0,
+            MaxValue = MapGuideSettings.MaximumHighlightPosition,
+            Step = 1,
+            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+            CustomMinimumSize = new Vector2(240, 42),
+            FocusMode = Control.FocusModeEnum.All,
+            // Scrolling the options should not accidentally change the color.
+            Scrollable = false,
+        };
+        StyleColorSlider(colorSlider);
+        colorControls.AddChild(colorSlider);
+        var colorSwatch = new ColorRect
+        {
+            CustomMinimumSize = new Vector2(24, 24),
+            SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+        colorControls.AddChild(colorSwatch);
+        var colorSaveTimer = new Godot.Timer { OneShot = true, WaitTime = 0.35 };
+        popup.AddChild(colorSaveTimer);
+        var colorDirty = false;
+        var draggingColor = false;
+
+        void SaveColor()
+        {
+            colorSaveTimer.Stop();
+            if (colorDirty)
+                colorDirty = MapGuideSettings.SaveHighlight() != Error.Ok;
+        }
+        colorSaveTimer.Timeout += SaveColor;
+        screen.TreeExiting += SaveColor;
+
         var done = new Button
         {
             Position = new Vector2(552, 798),
@@ -148,6 +211,10 @@ internal static class MapGuideSettingsMenu
             showHeading.Text = Localize("settings.show_zeroes");
             hide.TooltipText = Localize("settings.hide_zeroes_tooltip");
             show.TooltipText = Localize("settings.show_zeroes_tooltip");
+            highlightColor.Text = Localize("settings.highlight_color");
+            colorSlider.TooltipText = Localize("settings.highlight_color_tooltip");
+            highlightToggle.TooltipText = Localize("settings.toggle_highlight_tooltip");
+            resetColor.TooltipText = Localize("settings.reset_highlight_color_tooltip");
             done.Text = Localize("settings.done");
             panel.Theme.DefaultFont = FontManager.GetSubstituteFont(language, FontType.Bold)
                 ?? GD.Load<Font>("res://themes/kreon_bold_glyph_space_one.tres");
@@ -163,6 +230,17 @@ internal static class MapGuideSettingsMenu
             accessiblePaths.SetPressedNoSignal(MapGuideSettings.AccessiblePathsOnly);
             hide.SetPressedNoSignal(!MapGuideSettings.ShowZeroes);
             show.SetPressedNoSignal(MapGuideSettings.ShowZeroes);
+            colorSlider.SetValueNoSignal(MapGuideSettings.HighlightPosition);
+            colorSlider.Editable = MapGuideSettings.HighlightEnabled;
+            colorSlider.Modulate = new Color(1f, 1f, 1f, MapGuideSettings.HighlightEnabled ? 1f : 0.35f);
+            colorSwatch.Color = MapGuideSettings.HighlightColor;
+            colorSwatch.Modulate = colorSlider.Modulate;
+            highlightToggle.SetPressedNoSignal(MapGuideSettings.HighlightEnabled);
+            highlightToggle.QueueRedraw();
+            refreshAccessible();
+            refreshAll();
+            refreshHide();
+            refreshShow();
         }
 
         void Select(bool showZeroes)
@@ -180,6 +258,38 @@ internal static class MapGuideSettingsMenu
         accessiblePaths.Pressed += () => SelectScope(true);
         hide.Pressed += () => Select(false);
         show.Pressed += () => Select(true);
+        highlightToggle.Toggled += enabled =>
+        {
+            MapGuideSettings.PreviewHighlightEnabled(enabled);
+            colorDirty = true;
+            Refresh();
+            SaveColor();
+        };
+        colorSlider.ValueChanged += value =>
+        {
+            MapGuideSettings.PreviewHighlight((int)value);
+            colorDirty = true;
+            Refresh();
+            if (!draggingColor)
+                colorSaveTimer.Start();
+        };
+        colorSlider.DragStarted += () =>
+        {
+            draggingColor = true;
+            colorSaveTimer.Stop();
+        };
+        colorSlider.DragEnded += _ =>
+        {
+            draggingColor = false;
+            SaveColor();
+        };
+        resetColor.Pressed += () =>
+        {
+            MapGuideSettings.PreviewHighlight(MapGuideSettings.DefaultHighlightPosition);
+            colorDirty = true;
+            Refresh();
+            SaveColor();
+        };
         done.Pressed += popup.Hide;
         popup.CloseRequested += popup.Hide;
         popup.WindowInput += input =>
@@ -200,6 +310,8 @@ internal static class MapGuideSettingsMenu
         };
         popup.PopupHide += () =>
         {
+            draggingColor = false;
+            SaveColor();
             if (!gear.IsInsideTree() || !gear.IsVisibleInTree())
                 return;
 
@@ -229,7 +341,7 @@ internal static class MapGuideSettingsMenu
         screen.TreeExiting += () => screen.VisibilityChanged -= OnVisibilityChanged;
     }
 
-    private static Button Choice(bool showZeroes, ButtonGroup group, out Label heading)
+    private static Button Choice(bool showZeroes, ButtonGroup group, out Label heading, out Action refresh)
     {
         var button = new Button
         {
@@ -243,14 +355,14 @@ internal static class MapGuideSettingsMenu
         heading.Size = new Vector2(310, 34);
         heading.HorizontalAlignment = HorizontalAlignment.Center;
         button.AddChild(heading);
-        var illustration = MapPointEncounterPreview.CreateIllustration(showZeroes);
+        var illustration = MapPointEncounterPreview.CreateIllustration(showZeroes, out refresh);
         illustration.Position = new Vector2(101, 60);
         illustration.Scale = Vector2.One * 0.85f;
         button.AddChild(illustration);
         return button;
     }
 
-    private static Button ScopeChoice(bool accessibleOnly, ButtonGroup group, out Label heading)
+    private static Button ScopeChoice(bool accessibleOnly, ButtonGroup group, out Label heading, out Action refresh)
     {
         var button = new Button
         {
@@ -280,7 +392,8 @@ internal static class MapGuideSettingsMenu
         Edge(new Vector2(230, 151), new Vector2(230, 106), excluded);
         button.AddChild(Text("▲", 67, 133, 28, "FFF1C8"));
         button.AddChild(Text("×", 218, 134, 28, "647079"));
-        void Count(float x, string count, bool gold, bool faded)
+        var counts = new List<(Label Label, bool IsMaximum)>();
+        void Count(float x, string count, bool isMaximum, bool faded)
         {
             var tile = new Control
             {
@@ -304,17 +417,39 @@ internal static class MapGuideSettingsMenu
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
                 MouseFilter = Control.MouseFilterEnum.Ignore,
             });
-            var label = Text(count, 48, 3, 30, gold ? "FFD36A" : "294667");
-            if (gold)
-            {
-                label.AddThemeColorOverride("font_outline_color", new Color("594019"));
-                label.AddThemeConstantOverride("outline_size", 4);
-            }
+            var label = Text(count, 48, 3, 30);
+            counts.Add((label, isMaximum));
             tile.AddChild(label);
         }
         Count(80, "2", accessibleOnly, false);
         Count(230, "3", !accessibleOnly, accessibleOnly);
+        refresh = () =>
+        {
+            foreach (var (label, isMaximum) in counts)
+                MapPointEncounterPreview.StyleCount(label, isMaximum);
+        };
+        refresh();
         return button;
+    }
+
+    private static void StyleColorSlider(HSlider slider)
+    {
+        var gradient = new Gradient();
+        gradient.SetColor(0, MapGuideSettings.ColorAtPosition(0));
+        gradient.SetColor(1, MapGuideSettings.ColorAtPosition(MapGuideSettings.MaximumHighlightPosition));
+        // Sample each hue so the track matches the actual count color, including gold.
+        for (var position = 1; position < MapGuideSettings.MaximumHighlightPosition; position++)
+            gradient.AddPoint(position / (float)MapGuideSettings.MaximumHighlightPosition,
+                MapGuideSettings.ColorAtPosition(position));
+        slider.AddThemeStyleboxOverride("slider", new StyleBoxTexture
+        {
+            Texture = new GradientTexture2D { Gradient = gradient, Width = 720, Height = 12 },
+            ContentMarginTop = 6,
+            ContentMarginBottom = 6,
+        });
+        // Preserve the full spectrum on both sides of the native slider thumb.
+        slider.AddThemeStyleboxOverride("grabber_area", new StyleBoxEmpty());
+        slider.AddThemeStyleboxOverride("grabber_area_highlight", new StyleBoxEmpty());
     }
 
     private static Label Text(string text, float x, float y, int size, string color = "F4E5C7")
