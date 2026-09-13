@@ -53,56 +53,56 @@
       "translation_sha256": "a793c515d16cc687a5860f81fcb0c66d89a4f887abf0d063c12dc36f617ae3e9"
     },
     "workshop/localizations/brazilian.json": {
-      "english_sha256": "cd46acb24f5b1212f7dfd8d193b04525364814161e44ec82aeb58e3c3eea72e5",
-      "translation_sha256": "9b92b5703e2474ac42481c632fe69425d703faef369ea277f72c5517129a23f3"
+      "english_sha256": "7ee7b04caad06d472ddd6eab429999cad83def868f73c4a99d18a2ce62156fdc",
+      "translation_sha256": "2bbcffa048803242219616383288ec61e7d396a2da44212ca609825ee3b4d7d6"
     },
     "workshop/localizations/french.json": {
-      "english_sha256": "cd46acb24f5b1212f7dfd8d193b04525364814161e44ec82aeb58e3c3eea72e5",
-      "translation_sha256": "6eb6f78eb6be0e15a72ed17d3962052c4c76191e2a03d0f0aa99034f5383b15a"
+      "english_sha256": "7ee7b04caad06d472ddd6eab429999cad83def868f73c4a99d18a2ce62156fdc",
+      "translation_sha256": "bf5057ec5bd537e6b8736ea13f9dd797d5c92b8013d6ab87acd717f967a3fe60"
     },
     "workshop/localizations/german.json": {
-      "english_sha256": "cd46acb24f5b1212f7dfd8d193b04525364814161e44ec82aeb58e3c3eea72e5",
-      "translation_sha256": "3f62fcd9c95288024b192f50381c446ee195dd6135b1bdc679a7a174d56b33d2"
+      "english_sha256": "7ee7b04caad06d472ddd6eab429999cad83def868f73c4a99d18a2ce62156fdc",
+      "translation_sha256": "3776a539b2605112d1f10587b191b16adc4af89ed161eae723f167ed46dc5894"
     },
     "workshop/localizations/italian.json": {
-      "english_sha256": "cd46acb24f5b1212f7dfd8d193b04525364814161e44ec82aeb58e3c3eea72e5",
-      "translation_sha256": "96e1d5040beccb0aec13f32b8153a75111ace51cf78cecdfe51223a3f2a46c10"
+      "english_sha256": "7ee7b04caad06d472ddd6eab429999cad83def868f73c4a99d18a2ce62156fdc",
+      "translation_sha256": "03d49528c7f1b9d1c87de0303254b2bacd5026008b3bdb239c3fc1fe69a929ac"
     },
     "workshop/localizations/japanese.json": {
-      "english_sha256": "cd46acb24f5b1212f7dfd8d193b04525364814161e44ec82aeb58e3c3eea72e5",
-      "translation_sha256": "ee1aec39a899f1f3da7dbf2ad228f53e0d95d9825238fd68042e7e6045a06a3a"
+      "english_sha256": "7ee7b04caad06d472ddd6eab429999cad83def868f73c4a99d18a2ce62156fdc",
+      "translation_sha256": "6ce068f92b4da58715f6013b42e5d862c65cb9c1049ac4dcb9e028b820875ef7"
     },
     "workshop/localizations/koreana.json": {
-      "english_sha256": "cd46acb24f5b1212f7dfd8d193b04525364814161e44ec82aeb58e3c3eea72e5",
-      "translation_sha256": "2e93e8f569d3f0108df232f470081104f8969cf9d9d8c019e0a309c2bea3d9a0"
+      "english_sha256": "7ee7b04caad06d472ddd6eab429999cad83def868f73c4a99d18a2ce62156fdc",
+      "translation_sha256": "b80e1f42740445d0753df79d5ff8bebf6e27b02581ea5357432f158466d5bd3e"
     },
     "workshop/localizations/latam.json": {
-      "english_sha256": "cd46acb24f5b1212f7dfd8d193b04525364814161e44ec82aeb58e3c3eea72e5",
-      "translation_sha256": "da695346ddddd6920e3424dd157b033e8c01a4f7d2e4721ee5b83a18f88d1429"
+      "english_sha256": "7ee7b04caad06d472ddd6eab429999cad83def868f73c4a99d18a2ce62156fdc",
+      "translation_sha256": "043cb10938f2cfafc253aa9592fc99e896a5700ddc9a76f743bd32ab9b739054"
     },
     "workshop/localizations/polish.json": {
-      "english_sha256": "cd46acb24f5b1212f7dfd8d193b04525364814161e44ec82aeb58e3c3eea72e5",
-      "translation_sha256": "bf2f53fe093a05f4cdcac7dce35919e3089e31328dfee84b851ec6fc6f6848f7"
+      "english_sha256": "7ee7b04caad06d472ddd6eab429999cad83def868f73c4a99d18a2ce62156fdc",
+      "translation_sha256": "d489624fdb7d614e8ac832e8a6fd1f903d7bfe39b0fd001b5712d48c729cb53d"
     },
     "workshop/localizations/russian.json": {
-      "english_sha256": "cd46acb24f5b1212f7dfd8d193b04525364814161e44ec82aeb58e3c3eea72e5",
-      "translation_sha256": "74b09947f1d1ebfcb6a69b9539ea1966fd1e1fc6a3c6708df24cc1db663779ac"
+      "english_sha256": "7ee7b04caad06d472ddd6eab429999cad83def868f73c4a99d18a2ce62156fdc",
+      "translation_sha256": "7b795062d84507471b11fabd40685f46e7dc36e249fa646fbf195ee5b73f3d6d"
     },
     "workshop/localizations/schinese.json": {
-      "english_sha256": "cd46acb24f5b1212f7dfd8d193b04525364814161e44ec82aeb58e3c3eea72e5",
-      "translation_sha256": "0bd6ae9b893421d0dab007242b212d2b0cbf07b038ebfd3258fbe3b89c030a86"
+      "english_sha256": "7ee7b04caad06d472ddd6eab429999cad83def868f73c4a99d18a2ce62156fdc",
+      "translation_sha256": "866677aece6bec129a28ce7aeaa2d02865e7bc8df8476efd15a531137918db49"
     },
     "workshop/localizations/spanish.json": {
-      "english_sha256": "cd46acb24f5b1212f7dfd8d193b04525364814161e44ec82aeb58e3c3eea72e5",
-      "translation_sha256": "7e2f0add8bb94a170b22037433e5a11588d0e249f6ae7090cd1579d536ce97bc"
+      "english_sha256": "7ee7b04caad06d472ddd6eab429999cad83def868f73c4a99d18a2ce62156fdc",
+      "translation_sha256": "5bac2665b10f9895d8d7149220996918a3b3f7cb96e021fdd8064415dff3f8aa"
     },
     "workshop/localizations/thai.json": {
-      "english_sha256": "cd46acb24f5b1212f7dfd8d193b04525364814161e44ec82aeb58e3c3eea72e5",
-      "translation_sha256": "7642a1b201799e0d0c09a82c7d13e8a966ac60c5dbe8d9a85a4ad60725994b9c"
+      "english_sha256": "7ee7b04caad06d472ddd6eab429999cad83def868f73c4a99d18a2ce62156fdc",
+      "translation_sha256": "6b894ba570ba4f28bae9bca180eed7999b5106465a30a0bb387d7ba6c0dc6de2"
     },
     "workshop/localizations/turkish.json": {
-      "english_sha256": "cd46acb24f5b1212f7dfd8d193b04525364814161e44ec82aeb58e3c3eea72e5",
-      "translation_sha256": "f1d7a8d97799c095e3f6ed50cb35de7d4a285cbd86dd1a0ff4e8d582f2e88fc2"
+      "english_sha256": "7ee7b04caad06d472ddd6eab429999cad83def868f73c4a99d18a2ce62156fdc",
+      "translation_sha256": "2576656b4259efbecd41b4ffc653c1b67425f06f503e16e58da46b8487172044"
     }
   },
   "version": 1
