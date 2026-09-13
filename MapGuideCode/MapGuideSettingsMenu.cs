@@ -96,8 +96,7 @@ internal static class MapGuideSettingsMenu
             MouseFilter = Control.MouseFilterEnum.Ignore,
         });
 
-        // Fit the current controls at full size; retain scrolling for taller fonts
-        // and future options. The footer stays outside the scrolling content.
+        // Scrolling accommodates taller localized fonts; the footer stays outside it.
         var scroll = new ScrollContainer
         {
             Position = new Vector2(32, 94),
@@ -114,7 +113,6 @@ internal static class MapGuideSettingsMenu
         var options = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         options.AddThemeConstantOverride("separation", 12);
         contentMargin.AddChild(options);
-        // Keep the color controls first so they are visible without scrolling.
         var highlightColor = Text("", 0, 0, 26);
         options.AddChild(highlightColor);
         var colorControls = new HBoxContainer();
@@ -241,7 +239,6 @@ internal static class MapGuideSettingsMenu
 
         void Refresh()
         {
-            // Keep the chosen menu accent even when encounter highlighting is off.
             var accent = MapGuideSettings.HighlightColor;
             foreach (var button in accentButtons)
                 RefreshButtonAccent(button, accent);
@@ -480,7 +477,6 @@ internal static class MapGuideSettingsMenu
 
     private static Texture2D SliderThumb(string fill, bool highlighted)
     {
-        // A dark rim stays legible across the spectrum; the center mark shows the exact hue.
         var svg = $$"""
             <svg xmlns="http://www.w3.org/2000/svg" width="36" height="44" viewBox="0 0 36 44">
               <rect x="1" y="1" width="34" height="42" rx="9" fill="#202B35"/>
@@ -508,7 +504,6 @@ internal static class MapGuideSettingsMenu
 
     private static void StyleGearButton(Button button)
     {
-        // Match the map's icon-only hover treatment without adding a frame.
         foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })
             button.AddThemeStyleboxOverride(state, new StyleBoxEmpty
             {
@@ -556,7 +551,6 @@ internal static class MapGuideSettingsMenu
 
     private static void RefreshButtonAccent(Button button, Color accent)
     {
-        // Keep selection backgrounds fixed; only borders follow the highlight hue.
         var normal = (StyleBoxFlat)button.GetThemeStylebox("normal");
         var hover = (StyleBoxFlat)button.GetThemeStylebox("hover");
         var pressed = (StyleBoxFlat)button.GetThemeStylebox("pressed");

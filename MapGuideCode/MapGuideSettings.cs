@@ -7,7 +7,6 @@ internal static class MapGuideSettings
     private const string SettingsPath = "user://map_guide.cfg";
     private static readonly ConfigFile Config = new();
 
-    // Every slider position is a color; highlighting is toggled independently.
     public const int DefaultHighlightPosition = 43;
     public const int MaximumHighlightPosition = 360;
     public static readonly Color DefaultHighlightColor = new("FFD36A");
@@ -82,7 +81,7 @@ internal static class MapGuideSettings
 
     private static Color RotateHue(Color color, int position)
     {
-        // Preserve the original gold and outline exactly at the reset position.
+        // Avoid HSV round-trip rounding at the default position.
         if (position == DefaultHighlightPosition)
             return color;
         var hue = Mathf.PosMod(color.H + (position - DefaultHighlightPosition) / 360f, 1f);
