@@ -2,7 +2,7 @@
   "title": "Map Guide",
   "description": "This mod shows a count of the encounters that can be reached from any point on the map, so that you don’t have to scroll up and down.\n\nIf you are hunting elites, then pick the highest elite count to guarantee visiting the most possible on the map. Highlighted numbers represent the highest count from that row. The default color is gold; open settings with the map legend’s gear to choose another color or turn highlighting off. The examples update as you move the color slider, and the reset button restores gold.\n\nThe list can be filtered by selecting encounter types on the map legend on the right. With nothing selected, all encounter types are shown.\n\nYou can always achieve at least one of the maximums listed, but you may need to decide which one you prefer. For example, a point on the map showing 3 campfires and 3 elites may lead to a fork where you must choose between maximizing either 3 elites or 3 campfires.\n\nIt’s always nice to hear from people. If you have feedback, please let me know!",
   "visibility": "public",
-  "changeNote": "1.3.0\n\nEnglish\n- Added a highlight color slider in settings. Choose your own color, reset to gold, or turn highlighting off.\n\n简体中文\n- 设置中新增高亮颜色滑块，可自选高亮颜色、恢复默认金色，或关闭高亮。",
+  "changeNote": "1.3.1\n\nImproved the settings menu's appearance and ease of use.\n\n- Enlarged the highlight color slider handle and click area, with clearer hover and focus feedback.\n- Control borders and the power icon now follow your selected highlight color.\n- Fixed an extra border appearing around focused controls.\n\n────────────────────\n\n优化设置菜单的外观与操作体验。\n\n- 增大高亮颜色滑块的拖动手柄和可点击区域，并使悬停与焦点状态更清晰。\n- 控件边框和高亮开关图标现在会随所选高亮颜色变化。\n- 修复控件获得焦点时出现双重边框的问题。",
   "tags": [
     "QoL",
     "Utility"
