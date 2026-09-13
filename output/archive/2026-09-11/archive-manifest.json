@@ -1,0 +1,32 @@
+[
+  {
+    "original": "output/recordings/demo-trimmed.mov",
+    "archived": "output/archive/2026-09-13/demo-trimmed.mov",
+    "bytes": 208380157,
+    "sha256": "be0c5e3dabf002c3de58e97b8fa4165f4b46b97ac55275d91d2e65dda1cd0400"
+  },
+  {
+    "original": "output/recordings/workshop/demo-cropped.mp4",
+    "archived": "output/archive/2026-09-13/workshop/demo-cropped.mp4",
+    "bytes": 1092189,
+    "sha256": "47f35079b30e54fc4fadbebcb8898517673f8ffb526059bcc7bee1dc9d8d931e"
+  },
+  {
+    "original": "output/recordings/workshop/demo.gif",
+    "archived": "output/archive/2026-09-13/workshop/demo.gif",
+    "bytes": 887576,
+    "sha256": "3da6821615cbac74b382bf334330a0e4727a66f69967cefea315a7ad2a0ed747"
+  },
+  {
+    "original": "output/recordings/workshop/hover.gif",
+    "archived": "output/archive/2026-09-13/workshop/hover.gif",
+    "bytes": 760830,
+    "sha256": "da1b78ef8a75344245b2bd477daff2656ff6bdadf80f5db1ab371c58074cbf29"
+  },
+  {
+    "original": "output/recordings/workshop/settings.gif",
+    "archived": "output/archive/2026-09-13/workshop/settings.gif",
+    "bytes": 448097,
+    "sha256": "caafc99f7617c2bf758ebb306dff36f4d2d6fe82ac8151e8ede3e7e6982f530e"
+  }
+]

@@ -1,0 +1,133 @@
+{
+  "source": "../update.mov",
+  "source_dimensions": [
+    4096,
+    2304
+  ],
+  "size_limit_bytes": 1000000,
+  "archive": "../../archive/2026-09-13",
+  "notes": [
+    "All timestamps are relative to the original update.mov.",
+    "GIFs preserve playback speed and loop indefinitely.",
+    "GIFs use Lanczos scaling and optimized palettes. Demo and hover GIFs also use mild denoising; demo uses ImageMagick layer optimization with 1% fuzz.",
+    "Screenshots are direct, native-resolution frame crops."
+  ],
+  "assets": [
+    {
+      "file": "demo.gif",
+      "source_seconds": [
+        2,
+        20
+      ],
+      "crop_xywh": [
+        668,
+        274,
+        3336,
+        1880
+      ],
+      "width": 720,
+      "height": 406,
+      "bytes": 910373,
+      "sha256": "59fe622d027716bf32a84c37706dead71bb716d6057464fae819d6dc86e54c53",
+      "duration_seconds": 18.0,
+      "fps": 6,
+      "palette_colors": 96,
+      "loop": "infinite"
+    },
+    {
+      "file": "hover.gif",
+      "source_seconds": [
+        13,
+        20
+      ],
+      "crop_xywh": [
+        1340,
+        820,
+        1920,
+        1000
+      ],
+      "width": 900,
+      "height": 469,
+      "bytes": 712516,
+      "sha256": "7950f9144e03e55342ca8942465e4b4e3ce7f3a691d93b0c848cb5b3e72adf15",
+      "duration_seconds": 7.0,
+      "fps": 10,
+      "palette_colors": 64,
+      "loop": "infinite"
+    },
+    {
+      "file": "hover-twice.gif",
+      "source_seconds": [
+        13,
+        25
+      ],
+      "crop_xywh": [
+        1340,
+        820,
+        1920,
+        1000
+      ],
+      "width": 900,
+      "height": 469,
+      "bytes": 979002,
+      "sha256": "b9f05a939d8809ea6cbfbfc245e1124d101e83753a76037d7ddc6cf72127060a",
+      "duration_seconds": 12.01,
+      "fps": 8,
+      "palette_colors": 64,
+      "loop": "infinite"
+    },
+    {
+      "file": "settings.gif",
+      "source_seconds": [
+        5,
+        13
+      ],
+      "crop_xywh": [
+        1710,
+        440,
+        1254,
+        1546
+      ],
+      "width": 560,
+      "height": 690,
+      "bytes": 447965,
+      "sha256": "2d9811f061520851adcbc472104790c0e79d34061187ea806f70943d8c390329",
+      "duration_seconds": 8.0,
+      "fps": 12,
+      "palette_colors": 128,
+      "loop": "infinite"
+    },
+    {
+      "file": "settings.png",
+      "source_seconds": [
+        3.5
+      ],
+      "crop_xywh": [
+        1710,
+        440,
+        1254,
+        1546
+      ],
+      "width": 1254,
+      "height": 1546,
+      "bytes": 376144,
+      "sha256": "cda3721e3fd22923709b4a7d6760b8882f016d3dddc1668296c4d6fabbc904ae"
+    },
+    {
+      "file": "hover.png",
+      "source_seconds": [
+        18.8
+      ],
+      "crop_xywh": [
+        1340,
+        840,
+        720,
+        690
+      ],
+      "width": 720,
+      "height": 690,
+      "bytes": 453476,
+      "sha256": "3a85651badd780f5e213c0a5cd376489e7582e57e52e9fc5ee4d9683a80f4f4d"
+    }
+  ]
+}
