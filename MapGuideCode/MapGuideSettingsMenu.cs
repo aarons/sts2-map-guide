@@ -556,6 +556,7 @@ internal static class MapGuideSettingsMenu
 
     private static void RefreshButtonAccent(Button button, Color accent)
     {
+        // Keep selection backgrounds fixed; only borders follow the highlight hue.
         var normal = (StyleBoxFlat)button.GetThemeStylebox("normal");
         var hover = (StyleBoxFlat)button.GetThemeStylebox("hover");
         var pressed = (StyleBoxFlat)button.GetThemeStylebox("pressed");
@@ -564,8 +565,6 @@ internal static class MapGuideSettingsMenu
         hover.BorderColor = accent.Lerp(Colors.White, 0.2f);
         pressed.BorderColor = accent;
         hoverPressed.BorderColor = accent;
-        pressed.BgColor = new Color("283642").Lerp(accent, 0.12f);
-        hoverPressed.BgColor = new Color("364956").Lerp(accent, 0.16f);
     }
 
     private static StyleBoxFlat Box(string background, string border, int width) => new()
