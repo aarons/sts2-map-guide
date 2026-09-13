@@ -9,7 +9,7 @@ namespace MapGuide.MapGuideCode;
 internal static class MapGuideSettingsMenu
 {
     private static readonly HashSet<ulong> TrackedScreens = [];
-    private static readonly Vector2I MenuSize = new(720, 860);
+    private static readonly Vector2I MenuSize = new(720, 888);
 
     public static void Track(NMapScreen screen)
     {
@@ -86,21 +86,34 @@ internal static class MapGuideSettingsMenu
         // The gear's tooltip lives outside the popup but needs the same localized font.
         gear.Theme = panel.Theme;
         popup.AddChild(panel);
-        var title = Text("", 32, 26, 36);
+        var title = Text("", 32, 22, 32);
         panel.AddChild(title);
+        panel.AddChild(new ColorRect
+        {
+            Position = new Vector2(32, 76),
+            Size = new Vector2(MenuSize.X - 64, 1),
+            Color = new Color("647079") { A = 0.5f },
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        });
 
-        // New options can be appended to this list without changing the popup's layout.
+        // Fit the current controls at full size; retain scrolling for taller fonts
+        // and future options. The footer stays outside the scrolling content.
         var scroll = new ScrollContainer
         {
-            Position = new Vector2(32, 120),
-            Size = new Vector2(656, 630),
+            Position = new Vector2(32, 94),
+            Size = new Vector2(MenuSize.X - 48, MenuSize.Y - 180),
             HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
             FollowFocus = true,
         };
         panel.AddChild(scroll);
+        // Extend the scroll area into the right inset, then pad its content so
+        // a visible scrollbar has breathing room beside the cards.
+        var contentMargin = new MarginContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        contentMargin.AddThemeConstantOverride("margin_right", 16);
+        scroll.AddChild(contentMargin);
         var options = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         options.AddThemeConstantOverride("separation", 12);
-        scroll.AddChild(options);
+        contentMargin.AddChild(options);
         // Keep the color controls first so they are visible without scrolling.
         var highlightColor = Text("", 0, 0, 26);
         options.AddChild(highlightColor);
@@ -122,7 +135,7 @@ internal static class MapGuideSettingsMenu
         highlightToggle.Draw += () =>
         {
             var center = highlightToggle.Size / 2;
-            var ink = new Color(highlightToggle.ButtonPressed ? "FFD36A" : "A6ADB2");
+            var ink = highlightToggle.ButtonPressed ? MapGuideSettings.HighlightColor : new Color("A6ADB2");
             highlightToggle.DrawArc(center, 10, Mathf.DegToRad(-50), Mathf.DegToRad(230), 32, ink, 2.5f, true);
             highlightToggle.DrawLine(center + new Vector2(0, -13), center, ink, 2.5f, true);
         };
@@ -134,7 +147,7 @@ internal static class MapGuideSettingsMenu
             MaxValue = MapGuideSettings.MaximumHighlightPosition,
             Step = 1,
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            CustomMinimumSize = new Vector2(240, 42),
+            CustomMinimumSize = new Vector2(240, 48),
             FocusMode = Control.FocusModeEnum.All,
             // Scrolling the options should not accidentally change the color.
             Scrollable = false,
@@ -187,11 +200,12 @@ internal static class MapGuideSettingsMenu
 
         var done = new Button
         {
-            Position = new Vector2(552, 798),
+            Position = new Vector2(MenuSize.X - 168, MenuSize.Y - 66),
             Size = new Vector2(136, 42),
         };
         StyleButton(done);
         panel.AddChild(done);
+        Button[] accentButtons = [resetColor, highlightToggle, accessiblePaths, allPaths, hide, show, done];
 
         var locManager = LocManager.Instance;
         void RefreshLocalization()
@@ -227,6 +241,10 @@ internal static class MapGuideSettingsMenu
 
         void Refresh()
         {
+            // Keep the chosen menu accent even when encounter highlighting is off.
+            var accent = MapGuideSettings.HighlightColor;
+            foreach (var button in accentButtons)
+                RefreshButtonAccent(button, accent);
             allPaths.SetPressedNoSignal(!MapGuideSettings.AccessiblePathsOnly);
             accessiblePaths.SetPressedNoSignal(MapGuideSettings.AccessiblePathsOnly);
             hide.SetPressedNoSignal(!MapGuideSettings.ShowZeroes);
@@ -452,6 +470,27 @@ internal static class MapGuideSettingsMenu
         // Preserve the full spectrum on both sides of the native slider thumb.
         slider.AddThemeStyleboxOverride("grabber_area", new StyleBoxEmpty());
         slider.AddThemeStyleboxOverride("grabber_area_highlight", new StyleBoxEmpty());
+        // Same dimensions in every state keep the native drag range stable.
+        // The entire 48px-high control accepts clicks, including above/below the track.
+        slider.AddThemeIconOverride("grabber", SliderThumb("F4E5C7", false));
+        slider.AddThemeIconOverride("grabber_highlight", SliderThumb("FFFFFF", true));
+        slider.AddThemeIconOverride("grabber_disabled", SliderThumb("A6ADB2", false));
+        slider.AddThemeConstantOverride("center_grabber", 0);
+    }
+
+    private static Texture2D SliderThumb(string fill, bool highlighted)
+    {
+        // A dark rim stays legible across the spectrum; the center mark shows the exact hue.
+        var svg = $$"""
+            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="44" viewBox="0 0 36 44">
+              <rect x="1" y="1" width="34" height="42" rx="9" fill="#202B35"/>
+              <rect x="4" y="4" width="28" height="36" rx="6" fill="#{{fill}}"/>
+              <path d="M18 12v20" stroke="#202B35" stroke-width="{{(highlighted ? 4 : 2)}}" stroke-linecap="round"/>
+            </svg>
+            """;
+        using var image = new Image();
+        image.LoadSvgFromString(svg);
+        return ImageTexture.CreateFromImage(image);
     }
 
     private static Label Text(string text, float x, float y, int size, string color = "F4E5C7")
@@ -510,14 +549,23 @@ internal static class MapGuideSettingsMenu
         button.AddThemeStyleboxOverride("hover", Box("364956", "DCC18A", 2));
         button.AddThemeStyleboxOverride("pressed", Box("3B493F", "FFD36A", 3));
         button.AddThemeStyleboxOverride("hover_pressed", Box("455449", "FFD36A", 3));
-        button.AddThemeStyleboxOverride("focus", new StyleBoxFlat
-        {
-            BgColor = Colors.Transparent,
-            BorderColor = new Color("FFF1C8"),
-            BorderWidthLeft = 2, BorderWidthRight = 2, BorderWidthTop = 2, BorderWidthBottom = 2,
-            ExpandMarginLeft = 3, ExpandMarginRight = 3, ExpandMarginTop = 3, ExpandMarginBottom = 3,
-        });
+        // Keep navigation focus without drawing a second border outside the rounded button.
+        button.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
         button.AddThemeColorOverride("font_color", new Color("F4E5C7"));
+    }
+
+    private static void RefreshButtonAccent(Button button, Color accent)
+    {
+        var normal = (StyleBoxFlat)button.GetThemeStylebox("normal");
+        var hover = (StyleBoxFlat)button.GetThemeStylebox("hover");
+        var pressed = (StyleBoxFlat)button.GetThemeStylebox("pressed");
+        var hoverPressed = (StyleBoxFlat)button.GetThemeStylebox("hover_pressed");
+        normal.BorderColor = new Color("647079").Lerp(accent, 0.3f);
+        hover.BorderColor = accent.Lerp(Colors.White, 0.2f);
+        pressed.BorderColor = accent;
+        hoverPressed.BorderColor = accent;
+        pressed.BgColor = new Color("283642").Lerp(accent, 0.12f);
+        hoverPressed.BgColor = new Color("364956").Lerp(accent, 0.16f);
     }
 
     private static StyleBoxFlat Box(string background, string border, int width) => new()
