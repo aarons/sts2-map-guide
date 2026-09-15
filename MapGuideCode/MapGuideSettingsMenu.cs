@@ -248,15 +248,22 @@ internal static class MapGuideSettingsMenu
 
         var maximumScope = Text("", 0, 0, 26);
         scopePage.AddChild(maximumScope);
+        scopePage.AddThemeConstantOverride("separation", 12);
         var scopeDescription = Description(scopePage);
         var scopeChoices = new HBoxContainer();
-        scopeChoices.AddThemeConstantOverride("separation", 16);
+        scopeChoices.AddThemeConstantOverride("separation", 8);
         scopePage.AddChild(scopeChoices);
         var scopeGroup = new ButtonGroup();
-        var accessiblePaths = ScopeChoice(true, scopeGroup, out var accessibleHeading, out var refreshAccessible);
-        var allPaths = ScopeChoice(false, scopeGroup, out var allHeading, out var refreshAll);
+        var accessiblePaths = ScopeChoice(scopeGroup);
+        var allPaths = ScopeChoice(scopeGroup);
         scopeChoices.AddChild(accessiblePaths);
         scopeChoices.AddChild(allPaths);
+        var scopeIllustration = new MapComparisonIllustration();
+        scopePage.AddChild(scopeIllustration.Root);
+        var scopeCaption = Description(scopePage);
+        string accessibleCaption = "", allCaption = "", disabledCaption = "";
+        void RefreshScopeCaption() => scopeCaption.Text = !MapGuideSettings.HighlightEnabled
+            ? disabledCaption : MapGuideSettings.AccessiblePathsOnly ? accessibleCaption : allCaption;
         var zeroCounts = Text("", 0, 0, 26);
         zeroPage.AddChild(zeroCounts);
         var zeroDescription = Description(zeroPage);
@@ -327,10 +334,18 @@ internal static class MapGuideSettingsMenu
             gear.TooltipText = title.Text;
             popup.Title = title.Text;
             maximumScope.Text = Localize("settings.maximum_scope");
-            allHeading.Text = Localize("settings.all_paths");
-            accessibleHeading.Text = Localize("settings.accessible_paths");
+            allPaths.Text = Localize("settings.all_paths");
+            accessiblePaths.Text = Localize("settings.accessible_paths");
             allPaths.TooltipText = Localize("settings.all_paths_tooltip");
             accessiblePaths.TooltipText = Localize("settings.accessible_paths_tooltip");
+            scopeIllustration.Localize(
+                Localize("settings.scope_compared"), Localize("settings.scope_here"),
+                Localize("settings.scope_reachable"), Localize("settings.scope_excluded"),
+                Localize("settings.scope_included"));
+            accessibleCaption = Localize("settings.scope_accessible_example");
+            allCaption = Localize("settings.scope_all_example");
+            disabledCaption = Localize("settings.scope_disabled_example");
+            RefreshScopeCaption();
             zeroCounts.Text = Localize("settings.zero_counts");
             hideHeading.Text = Localize("settings.hide_zeroes");
             showHeading.Text = Localize("settings.show_zeroes");
@@ -378,8 +393,8 @@ internal static class MapGuideSettingsMenu
             highlightToggle.SetPressedNoSignal(MapGuideSettings.HighlightEnabled);
             refreshFilter();
             refreshHighlight();
-            refreshAccessible();
-            refreshAll();
+            scopeIllustration.Refresh();
+            RefreshScopeCaption();
             refreshHide();
             refreshShow();
         }
@@ -393,6 +408,7 @@ internal static class MapGuideSettingsMenu
         void SelectScope(bool accessibleOnly)
         {
             MapGuideSettings.SetAccessiblePathsOnly(accessibleOnly);
+            scopeIllustration.Refresh(animate: true);
             Refresh();
         }
         for (var i = 0; i < encounters.Length; i++)
@@ -517,73 +533,16 @@ internal static class MapGuideSettingsMenu
         return button;
     }
 
-    private static Button ScopeChoice(bool accessibleOnly, ButtonGroup group, out Label heading, out Action refresh)
+    private static Button ScopeChoice(ButtonGroup group)
     {
         var button = new Button
         {
-            CustomMinimumSize = new Vector2(310, 210),
+            CustomMinimumSize = new Vector2(314, 46),
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             ToggleMode = true,
             ButtonGroup = group,
         };
         StyleButton(button);
-        heading = Text("", 10, 12, 24);
-        heading.Size = new Vector2(290, 54);
-        heading.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        heading.HorizontalAlignment = HorizontalAlignment.Center;
-        button.AddChild(heading);
-
-        // Same fork in both cards: the player chose the left branch. The right
-        // branch has a larger count but is no longer connected to their position.
-        var ink = new Color("BFA16C");
-        var excluded = new Color("647079");
-        void Edge(Vector2 from, Vector2 to, Color color)
-        {
-            button.AddChild(new Line2D { Points = [from, to], Width = 3, DefaultColor = color });
-        }
-        Edge(new Vector2(155, 192), new Vector2(80, 151), ink);
-        Edge(new Vector2(155, 192), new Vector2(230, 151), excluded);
-        Edge(new Vector2(80, 151), new Vector2(80, 106), ink);
-        Edge(new Vector2(230, 151), new Vector2(230, 106), excluded);
-        button.AddChild(Text("▲", 67, 133, 28, "FFF1C8"));
-        button.AddChild(Text("×", 218, 134, 28, "647079"));
-        var counts = new List<(Label Label, bool IsMaximum)>();
-        void Count(float x, string count, bool isMaximum, bool faded)
-        {
-            var tile = new Control
-            {
-                Position = new Vector2(x - 44, 70),
-                MouseFilter = Control.MouseFilterEnum.Ignore,
-                Modulate = new Color(1f, 1f, 1f, faded ? 0.35f : 1f),
-            };
-            button.AddChild(tile);
-            tile.AddChild(new TextureRect
-            {
-                Texture = GD.Load<Texture2D>("res://images/atlases/ui_atlas.sprites/map/map_legend.tres"),
-                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                Size = new Vector2(96, 48),
-                MouseFilter = Control.MouseFilterEnum.Ignore,
-            });
-            tile.AddChild(new TextureRect
-            {
-                Texture = GD.Load<Texture2D>("res://images/atlases/ui_atlas.sprites/map/icons/map_elite.tres"),
-                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                Position = new Vector2(12, 8), Size = new Vector2(32, 32),
-                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-                MouseFilter = Control.MouseFilterEnum.Ignore,
-            });
-            var label = Text(count, 48, 3, 30);
-            counts.Add((label, isMaximum));
-            tile.AddChild(label);
-        }
-        Count(80, "2", accessibleOnly, false);
-        Count(230, "3", !accessibleOnly, accessibleOnly);
-        refresh = () =>
-        {
-            foreach (var (label, isMaximum) in counts)
-                MapPointEncounterPreview.StyleCount(label, isMaximum);
-        };
-        refresh();
         return button;
     }
 

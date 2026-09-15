@@ -27,6 +27,14 @@
   "settings.all_encounters": "Show all encounter types",
   "settings.encounters_empty": "Your guide is hidden.\n\nSelect an encounter type above to show it again.",
   "settings.highlight_description": "Highlight the highest counts among paths in the same row.",
-  "settings.scope_description": "Choose which paths are compared when highlighting the highest encounter counts.",
+  "settings.scope_description": "Highlight the highest encounter counts among:",
+  "settings.scope_compared": "Compared for the highest count",
+  "settings.scope_here": "You are here",
+  "settings.scope_reachable": "Reachable",
+  "settings.scope_excluded": "Unreachable\nExcluded",
+  "settings.scope_included": "Unreachable\nIncluded",
+  "settings.scope_accessible_example": "2 elites is the highest count among paths you can still reach. The unreachable 3 is excluded.",
+  "settings.scope_all_example": "The unreachable 3 sets the highest count. The reachable 2 loses its highlight.",
+  "settings.scope_disabled_example": "Highlighting is off. Enable it in Highlight color to see the highest count highlighted.",
   "settings.zero_description": "Choose what the guide shows when a path has none of an encounter type."
 }
