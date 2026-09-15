@@ -8,6 +8,7 @@
   "settings.done": "Done",
   "settings.maximum_scope": "Compare paths",
   "settings.highlight_color": "Highlight color",
+  "settings.highlight_enabled": "Enable highlighting",
   "settings.highlight_color_tooltip": "Change the color of the highest counts.",
   "settings.toggle_highlight_tooltip": "Turn highlighting on or off. Your chosen color is remembered.",
   "settings.reset_highlight_color_tooltip": "Reset highlight color to gold.",
@@ -15,7 +16,7 @@
   "settings.accessible_paths": "Accessible paths",
   "settings.all_paths_tooltip": "Shows maximum for all map points on the same row, including ones that cannot be reached.",
   "settings.accessible_paths_tooltip": "Shows maximum for accessible destinations. Faded branches are excluded.",
-  "settings.encounters": "Encounters",
+  "settings.encounters": "Encounter filters",
   "settings.encounters_description": "Choose which encounter types appear in your guide.",
   "settings.encounter_unknown": "Unknown",
   "settings.encounter_shop": "Merchant",
@@ -25,9 +26,7 @@
   "settings.encounter_elite": "Elite",
   "settings.all_encounters": "Show all encounter types",
   "settings.encounters_empty": "Your guide is hidden.\n\nSelect an encounter type above to show it again.",
-  "settings.highlight_description": "Highlight the highest counts among paths in the same row. Choose a color or use the power button to turn highlighting off.",
+  "settings.highlight_description": "Highlight the highest counts among paths in the same row.",
   "settings.scope_description": "Choose which paths are compared when highlighting the highest encounter counts.",
-  "settings.scope_example": "The triangle marks your position; the crossed-out branch is unreachable. Compare accessible paths to highlight 2, or all paths to highlight 3.",
-  "settings.zero_description": "Choose what the guide shows when a path has none of an encounter type.",
-  "settings.zero_example": "Both examples show the same path. Hiding zeroes keeps the guide compact; showing them makes missing encounters explicit. Your encounter filters still apply on the map."
+  "settings.zero_description": "Choose what the guide shows when a path has none of an encounter type."
 }

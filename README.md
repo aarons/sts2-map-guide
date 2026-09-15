@@ -8,7 +8,7 @@ Hover over a map node to see the maximum number of each encounter type available
 
 Highlighted counts mark the highest count for that encounter type among nodes in the same row, including ties. The default color is gold; settings let you change it or turn highlighting off. By default, this comparison includes only accessible destinations and the paths connected to them; unreachable or already visited nodes are not highlighted. Select **All paths** in settings to include all branches in the row. Zeroes are never highlighted.
 
-Choose encounter types under **Encounters** in Map Guide settings to filter the guide. All six types are enabled by default. Filters are saved across maps, runs, and restarts, and are independent of Minty or other mods' legend selections. Unchecking every type hides the guide; **Show all encounter types** restores it. By default, zero-count rows are hidden, and the guide disappears when no displayed type has encounters remaining.
+Choose encounter types under **Encounter filters** in Map Guide settings to filter the guide. All six types are enabled by default. Filters are saved across maps, runs, and restarts, and are independent of Minty or other mods' legend selections. Unchecking every type hides the guide; **Show all encounter types** restores it. By default, zero-count rows are hidden, and the guide disappears when no displayed type has encounters remaining.
 
 The guide uses the game's room symbols and visual style, stays within the viewport, and supports both mouse and controller navigation. Map clicks pass through it.
 
@@ -16,9 +16,9 @@ The guide uses the game's room symbols and visual style, stays within the viewpo
 
 Open settings with the gear in the map legend. Four vertical tabs connect to a shared controls panel, each with an explanation and an illustration, in one window without scrolling. Highlight color opens first, and the window remembers its active tab while the map screen exists. Changes apply immediately and persist separately from run saves.
 
-- **Highlight color**: Move the slider to preview colors in the example and control borders. The power button turns highlighting on or off, remembering your chosen color; reset restores gold without changing the power state. When highlighting is off, counts use ordinary blue and the slider dims.
-- **Show zeroes**: Choose **Hide zeroes** (the default) or **Show zeroes**. Side-by-side examples show the same path with missing types hidden or displayed as zero. Your encounter filters still apply on the map.
-- **Encounters**: Check the encounter types you want to see. A live example adds or removes rows as you toggle types, with a message when every type is off.
+- **Highlight color**: The **Enable highlighting** slide toggle sits above the color controls and remembers your chosen color when switched off. Move the hue slider to preview colors in the example and control borders; the adjacent reset button restores gold without changing the toggle. When highlighting is off, counts use ordinary blue and the slider dims.
+- **Show zeroes**: Choose **Show zeroes** on the left or **Hide zeroes** (the default) on the right. Side-by-side examples show the same path with missing types displayed as zero or hidden. Your encounter filters still apply on the map.
+- **Encounter filters**: Check the encounter types you want to see. A live example adds or removes rows as you toggle types, with a message when every type is off.
 - **Compare paths**: Choose **Accessible paths** (the default) or **All paths**. The illustrated cards show the same fork: the triangle marks your position, and the crossed-out branch is unreachable. Accessible paths fades that branch and highlights the best reachable count; All paths highlights its larger count. Encounter counts still follow the routes connected to the hovered node.
 
 Accessible paths uses the map's own legal next destinations, including Winged Boots and custom movement effects that participate in the game's travel rules. Beyond those destinations it follows normal map connections; it does not simulate future jumps, future relic acquisitions, or spending movement charges. The comparison updates as the map updates its legal destinations.

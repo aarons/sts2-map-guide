@@ -203,6 +203,15 @@ internal static class MapGuideSettingsMenu
         var highlightColor = Text("", 0, 0, 26);
         highlightPage.AddChild(highlightColor);
         var highlightDescription = Description(highlightPage);
+        var highlightToggle = new CheckButton
+        {
+            CustomMinimumSize = new Vector2(0, 48),
+            FocusMode = Control.FocusModeEnum.All,
+        };
+        StyleHighlightToggle(highlightToggle);
+        highlightToggle.AddThemeIconOverride("checked", HighlightToggleIcon(true));
+        highlightToggle.AddThemeIconOverride("unchecked", HighlightToggleIcon(false));
+        highlightPage.AddChild(highlightToggle);
         var colorControls = new HBoxContainer();
         colorControls.AddThemeConstantOverride("separation", 12);
         highlightPage.AddChild(colorControls);
@@ -210,23 +219,6 @@ internal static class MapGuideSettingsMenu
         StyleButton(resetColor);
         resetColor.AddThemeFontSizeOverride("font_size", 26);
         colorControls.AddChild(resetColor);
-        var highlightToggle = new Button
-        {
-            CustomMinimumSize = new Vector2(42, 42),
-            ToggleMode = true,
-            FocusMode = Control.FocusModeEnum.All,
-        };
-        StyleButton(highlightToggle);
-        // Draw a power symbol so all locales get the same icon and button width.
-        highlightToggle.Draw += () =>
-        {
-            var center = highlightToggle.Size / 2;
-            var ink = highlightToggle.ButtonPressed ? MapGuideSettings.HighlightColor : new Color("A6ADB2");
-            highlightToggle.DrawArc(center, 10, Mathf.DegToRad(-50), Mathf.DegToRad(230), 32, ink, 2.5f, true);
-            highlightToggle.DrawLine(center + new Vector2(0, -13), center, ink, 2.5f, true);
-        };
-        highlightToggle.Toggled += _ => highlightToggle.QueueRedraw();
-        colorControls.AddChild(highlightToggle);
         var colorSlider = new HSlider
         {
             MinValue = 0,
@@ -265,7 +257,6 @@ internal static class MapGuideSettingsMenu
         var allPaths = ScopeChoice(false, scopeGroup, out var allHeading, out var refreshAll);
         scopeChoices.AddChild(accessiblePaths);
         scopeChoices.AddChild(allPaths);
-        var scopeCaption = Description(scopePage);
         var zeroCounts = Text("", 0, 0, 26);
         zeroPage.AddChild(zeroCounts);
         var zeroDescription = Description(zeroPage);
@@ -274,11 +265,10 @@ internal static class MapGuideSettingsMenu
         zeroPage.AddChild(choices);
 
         var group = new ButtonGroup();
-        var hide = Choice(false, group, out var hideHeading, out var refreshHide);
         var show = Choice(true, group, out var showHeading, out var refreshShow);
-        choices.AddChild(hide);
+        var hide = Choice(false, group, out var hideHeading, out var refreshHide);
         choices.AddChild(show);
-        var zeroCaption = Description(zeroPage);
+        choices.AddChild(hide);
 
         var colorSaveTimer = new Godot.Timer { OneShot = true, WaitTime = 0.35 };
         popup.AddChild(colorSaveTimer);
@@ -303,14 +293,14 @@ internal static class MapGuideSettingsMenu
         panel.AddChild(done);
         // Left returns from the first option to its tab. Right and Tab use
         // Godot's normal focus search, which excludes hidden pages.
-        Control[] firstOptions = [resetColor, hide, encounterButtons[0], accessiblePaths];
+        Control[] firstOptions = [highlightToggle, show, encounterButtons[0], accessiblePaths];
         for (var i = 0; i < tabs.Count; i++)
         {
             tabs[i].FocusNeighborTop = tabs[i].GetPathTo(tabs[(i + tabs.Count - 1) % tabs.Count]);
             tabs[i].FocusNeighborBottom = tabs[i].GetPathTo(tabs[(i + 1) % tabs.Count]);
             firstOptions[i].FocusNeighborLeft = firstOptions[i].GetPathTo(tabs[i]);
         }
-        Button[] accentButtons = [..encounterButtons, allEncounters, resetColor, highlightToggle, accessiblePaths, allPaths, hide, show, done];
+        Button[] accentButtons = [..encounterButtons, allEncounters, resetColor, accessiblePaths, allPaths, hide, show, done];
 
         var locManager = LocManager.Instance;
         void RefreshLocalization()
@@ -333,9 +323,7 @@ internal static class MapGuideSettingsMenu
             allEncounters.Text = Localize("settings.all_encounters");
             highlightDescription.Text = Localize("settings.highlight_description");
             scopeDescription.Text = Localize("settings.scope_description");
-            scopeCaption.Text = Localize("settings.scope_example");
             zeroDescription.Text = Localize("settings.zero_description");
-            zeroCaption.Text = Localize("settings.zero_example");
             gear.TooltipText = title.Text;
             popup.Title = title.Text;
             maximumScope.Text = Localize("settings.maximum_scope");
@@ -350,6 +338,7 @@ internal static class MapGuideSettingsMenu
             show.TooltipText = Localize("settings.show_zeroes_tooltip");
             highlightColor.Text = Localize("settings.highlight_color");
             colorSlider.TooltipText = Localize("settings.highlight_color_tooltip");
+            highlightToggle.Text = Localize("settings.highlight_enabled");
             highlightToggle.TooltipText = Localize("settings.toggle_highlight_tooltip");
             resetColor.TooltipText = Localize("settings.reset_highlight_color_tooltip");
             done.Text = Localize("settings.done");
@@ -387,7 +376,6 @@ internal static class MapGuideSettingsMenu
             colorSwatch.Color = MapGuideSettings.HighlightColor;
             colorSwatch.Modulate = colorSlider.Modulate;
             highlightToggle.SetPressedNoSignal(MapGuideSettings.HighlightEnabled);
-            highlightToggle.QueueRedraw();
             refreshFilter();
             refreshHighlight();
             refreshAccessible();
@@ -625,6 +613,19 @@ internal static class MapGuideSettingsMenu
         slider.AddThemeConstantOverride("center_grabber", 0);
     }
 
+    private static Texture2D HighlightToggleIcon(bool enabled)
+    {
+        var svg = $$"""
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="36" viewBox="0 0 64 36">
+              <rect x="2" y="4" width="60" height="28" rx="14" fill="#{{(enabled ? "FFD36A" : "647079")}}"/>
+              <circle cx="{{(enabled ? 48 : 16)}}" cy="18" r="10" fill="#{{(enabled ? "202B35" : "F4E5C7")}}"/>
+            </svg>
+            """;
+        using var image = new Image();
+        image.LoadSvgFromString(svg);
+        return ImageTexture.CreateFromImage(image);
+    }
+
     private static Texture2D SliderThumb(string fill, bool highlighted)
     {
         var svg = $$"""
@@ -712,6 +713,19 @@ internal static class MapGuideSettingsMenu
         };
         tab.AddThemeColorOverride("font_color", new Color("C4CCD1"));
         tab.AddThemeColorOverride("font_hover_color", new Color("F4E5C7"));
+    }
+
+    private static void StyleHighlightToggle(CheckButton toggle)
+    {
+        // Keep one quiet border; the switch itself communicates the on/off state.
+        foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled" })
+            toggle.AddThemeStyleboxOverride(state, Box("283642", "647079", 1));
+        toggle.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
+        foreach (var state in new[] { "font_color", "font_pressed_color" })
+            toggle.AddThemeColorOverride(state, new Color("F4E5C7"));
+        // Show hover and keyboard/controller focus through the label, without another box.
+        foreach (var state in new[] { "font_hover_color", "font_hover_pressed_color", "font_focus_color" })
+            toggle.AddThemeColorOverride(state, Colors.White);
     }
 
     private static void StyleButton(Button button)
