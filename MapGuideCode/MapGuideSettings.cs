@@ -1,4 +1,5 @@
 using Godot;
+using MegaCrit.Sts2.Core.Map;
 
 namespace MapGuide.MapGuideCode;
 
@@ -12,6 +13,8 @@ internal static class MapGuideSettings
     public static readonly Color DefaultHighlightColor = new("FFD36A");
     private static readonly Color DefaultHighlightOutline = new("594019");
     public static readonly Color NormalCountColor = new("294667");
+
+    public static int EncounterMask { get; private set; } = MapEncounterFilter.All;
 
     public static bool ShowZeroes { get; private set; }
     public static bool AccessiblePathsOnly { get; private set; } = true;
@@ -31,7 +34,11 @@ internal static class MapGuideSettings
             return;
         }
 
-        var value = Config.GetValue("guides", "show_zeroes", false);
+        var value = Config.GetValue("guides", "encounter_mask", MapEncounterFilter.All);
+        if (value.VariantType == Variant.Type.Int
+            && value.AsInt64() is >= 0 and <= MapEncounterFilter.All)
+            EncounterMask = value.AsInt32();
+        value = Config.GetValue("guides", "show_zeroes", false);
         if (value.VariantType == Variant.Type.Bool)
             ShowZeroes = value.AsBool();
         value = Config.GetValue("guides", "accessible_paths_only", true);
@@ -44,6 +51,19 @@ internal static class MapGuideSettings
         value = Config.GetValue("guides", "highlight_enabled", true);
         if (value.VariantType == Variant.Type.Bool)
             HighlightEnabled = value.AsBool();
+    }
+
+    public static Error SetEncounterIncluded(MapPointType type, bool included)
+    {
+        var bit = MapEncounterFilter.Bit(type);
+        return SetEncounterMask(included ? EncounterMask | bit : EncounterMask & ~bit);
+    }
+
+    public static Error SetEncounterMask(int mask)
+    {
+        EncounterMask = mask & MapEncounterFilter.All;
+        Config.SetValue("guides", "encounter_mask", EncounterMask);
+        return Save();
     }
 
     public static Error SetShowZeroes(bool value)

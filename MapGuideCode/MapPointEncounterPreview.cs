@@ -24,10 +24,6 @@ internal static class MapPointEncounterPreview
         {
             MapGuideSettingsMenu.Track(screen);
         }
-        if (node is NMapLegendItem legendItem)
-        {
-            MapLegendEncounterFilter.Track(legendItem);
-        }
         if (node is NMapPoint point)
             MapAccessibility.Track(point);
         if (node is NNormalMapPoint mapPoint)
@@ -98,7 +94,7 @@ internal static class MapPointEncounterPreview
             // Unreachable and already visited nodes must never be highlighted.
             return accessibility.Includes(mapPoint.Point) ? accessibleMaximums : new EncounterCounts();
         }
-        var result = CreatePreview(counts, rowMaximums, MapLegendEncounterFilter.For(mapPoint),
+        var result = CreatePreview(counts, rowMaximums,
             maximumsProvider: CurrentMaximums);
         var (preview, updateRows) = result;
         var focused = false;
@@ -169,7 +165,18 @@ internal static class MapPointEncounterPreview
     {
         var counts = new EncounterCounts(2, 0, 0, 1, 3, 0);
         var (preview, updateRows) = CreatePreview(counts, new EncounterCounts(3, 0, 0, 1, 3, 0),
-            new MapLegendEncounterFilter(), showZeroes);
+            showZeroes, encounterMaskOverride: MapEncounterFilter.All);
+        refresh = () => preview.Visible = updateRows();
+        refresh();
+        return preview;
+    }
+
+    internal static Control CreateFilterIllustration(out Action refresh)
+    {
+        // Every type has a positive count so each checkbox has visible feedback,
+        // regardless of the independent zero-count preference.
+        var (preview, updateRows) = CreatePreview(new EncounterCounts(2, 1, 1, 2, 3, 1),
+            new EncounterCounts(3, 1, 1, 2, 4, 2), false);
         refresh = () => preview.Visible = updateRows();
         refresh();
         return preview;
@@ -185,8 +192,9 @@ internal static class MapPointEncounterPreview
     }
 
     private static (Control Root, Func<bool> UpdateRows) CreatePreview(
-        EncounterCounts counts, EncounterCounts rowMaximums, MapLegendEncounterFilter filter,
-        bool? showZeroesOverride = null, Func<EncounterCounts>? maximumsProvider = null)
+        EncounterCounts counts, EncounterCounts rowMaximums,
+        bool? showZeroesOverride = null, Func<EncounterCounts>? maximumsProvider = null,
+        int? encounterMaskOverride = null)
     {
         (MapPointType Type, string Icon, int Count, int RowMaximum)[] rows =
         [
@@ -259,7 +267,7 @@ internal static class MapPointEncounterPreview
         var previousMaximums = rowMaximums;
         var previousHighlightPosition = MapGuideSettings.HighlightPosition;
         var previousHighlightEnabled = MapGuideSettings.HighlightEnabled;
-        var revision = -1;
+        var previousEncounterMask = -1;
         var previousShowZeroes = false;
         var visibleRows = 0;
         bool UpdateRows()
@@ -279,15 +287,16 @@ internal static class MapPointEncounterPreview
                 }
             }
             var showZeroes = showZeroesOverride ?? MapGuideSettings.ShowZeroes;
-            if (revision == filter.Revision && previousShowZeroes == showZeroes)
+            var encounterMask = encounterMaskOverride ?? MapGuideSettings.EncounterMask;
+            if (previousEncounterMask == encounterMask && previousShowZeroes == showZeroes)
                 return visibleRows > 0;
 
-            revision = filter.Revision;
+            previousEncounterMask = encounterMask;
             previousShowZeroes = showZeroes;
             visibleRows = 0;
             foreach (var (type, count, control) in rowControls)
             {
-                control.Visible = filter.Includes(type) && (showZeroes || count != 0);
+                control.Visible = MapEncounterFilter.Includes(encounterMask, type) && (showZeroes || count != 0);
                 if (!control.Visible)
                     continue;
                 control.Position = new Vector2(0f, verticalPadding + visibleRows * rowSpacing);

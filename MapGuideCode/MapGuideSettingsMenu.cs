@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Godot;
+using MegaCrit.Sts2.Core.Map;
 using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Localization.Fonts;
 using MegaCrit.Sts2.Core.Nodes.Screens.Map;
@@ -9,7 +10,7 @@ namespace MapGuide.MapGuideCode;
 internal static class MapGuideSettingsMenu
 {
     private static readonly HashSet<ulong> TrackedScreens = [];
-    private static readonly Vector2I MenuSize = new(720, 888);
+    private static readonly Vector2I MenuSize = new(1000, 760);
 
     public static void Track(NMapScreen screen)
     {
@@ -96,28 +97,111 @@ internal static class MapGuideSettingsMenu
             MouseFilter = Control.MouseFilterEnum.Ignore,
         });
 
-        // Scrolling accommodates taller localized fonts; the footer stays outside it.
-        var scroll = new ScrollContainer
+        // One feature at a time, with a fixed footer and no scrolling.
+        var navigation = new VBoxContainer
         {
-            Position = new Vector2(32, 94),
-            Size = new Vector2(MenuSize.X - 48, MenuSize.Y - 180),
-            HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
-            FollowFocus = true,
+            Position = new Vector2(32, 100),
+            Size = new Vector2(252, 480),
         };
-        panel.AddChild(scroll);
-        // Extend the scroll area into the right inset, then pad its content so
-        // a visible scrollbar has breathing room beside the cards.
-        var contentMargin = new MarginContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        contentMargin.AddThemeConstantOverride("margin_right", 16);
-        scroll.AddChild(contentMargin);
-        var options = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        options.AddThemeConstantOverride("separation", 12);
-        contentMargin.AddChild(options);
+        navigation.AddThemeConstantOverride("separation", 12);
+        panel.AddChild(navigation);
+        panel.AddChild(new ColorRect
+        {
+            Position = new Vector2(306, 100), Size = new Vector2(1, MenuSize.Y - 208),
+            Color = new Color("647079") { A = 0.5f },
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+        });
+        var tabs = new List<Button>();
+        var pages = new List<VBoxContainer>();
+        var tabGroup = new ButtonGroup();
+        var activeTab = 0;
+        VBoxContainer Page(out Button tab)
+        {
+            var index = pages.Count;
+            tab = new Button
+            {
+                CustomMinimumSize = new Vector2(252, 64),
+                ToggleMode = true, ButtonGroup = tabGroup,
+                Alignment = HorizontalAlignment.Left,
+            };
+            StyleButton(tab);
+            navigation.AddChild(tab);
+            tabs.Add(tab);
+            var page = new VBoxContainer
+            {
+                Position = new Vector2(332, 100), Size = new Vector2(636, MenuSize.Y - 208),
+                Visible = index == 0,
+            };
+            page.AddThemeConstantOverride("separation", 16);
+            panel.AddChild(page);
+            pages.Add(page);
+            tab.Pressed += () =>
+            {
+                activeTab = index;
+                for (var i = 0; i < pages.Count; i++)
+                    pages[i].Visible = i == index;
+            };
+            return page;
+        }
+        Label Description(VBoxContainer page)
+        {
+            var label = Text("", 0, 0, 22, "C4CCD1");
+            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            label.CustomMinimumSize = new Vector2(636, 0);
+            page.AddChild(label);
+            return label;
+        }
+        var encounterPage = Page(out var encounterTab);
+        var encounterTitle = Text("", 0, 0, 28);
+        encounterPage.AddChild(encounterTitle);
+        var encounterDescription = Description(encounterPage);
+        var encounterChoices = new GridContainer { Columns = 2 };
+        encounterChoices.AddThemeConstantOverride("h_separation", 16);
+        encounterChoices.AddThemeConstantOverride("v_separation", 8);
+        encounterPage.AddChild(encounterChoices);
+        (MapPointType Type, string Icon)[] encounters =
+        [
+            (MapPointType.Unknown, "unknown"), (MapPointType.Shop, "shop"),
+            (MapPointType.Treasure, "chest"), (MapPointType.RestSite, "rest"),
+            (MapPointType.Monster, "monster"), (MapPointType.Elite, "elite"),
+        ];
+        var encounterButtons = new List<CheckBox>();
+        foreach (var (_, icon) in encounters)
+        {
+            var checkbox = new CheckBox
+            {
+                CustomMinimumSize = new Vector2(310, 48),
+                Icon = GD.Load<Texture2D>($"res://images/atlases/ui_atlas.sprites/map/icons/map_{icon}.tres"),
+                ExpandIcon = true,
+            };
+            checkbox.AddThemeConstantOverride("icon_max_width", 30);
+            StyleButton(checkbox);
+            encounterChoices.AddChild(checkbox);
+            encounterButtons.Add(checkbox);
+        }
+        var allEncounters = new Button { CustomMinimumSize = new Vector2(0, 42) };
+        StyleButton(allEncounters);
+        encounterPage.AddChild(allEncounters);
+        var filterExample = new Control { CustomMinimumSize = new Vector2(636, 168) };
+        encounterPage.AddChild(filterExample);
+        var filterIllustration = MapPointEncounterPreview.CreateFilterIllustration(out var refreshFilter);
+        filterIllustration.Position = new Vector2(30, 0);
+        filterIllustration.Scale = Vector2.One * 0.7f;
+        filterExample.AddChild(filterIllustration);
+        var filterCaption = Text("", 156, 12, 22, "C4CCD1");
+        filterCaption.Size = new Vector2(460, 150);
+        filterCaption.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        filterExample.AddChild(filterCaption);
+
+        var highlightPage = Page(out var highlightTab);
+        var scopePage = Page(out var scopeTab);
+        var zeroPage = Page(out var zeroTab);
         var highlightColor = Text("", 0, 0, 26);
-        options.AddChild(highlightColor);
+        highlightPage.AddChild(highlightColor);
+        var highlightDescription = Description(highlightPage);
         var colorControls = new HBoxContainer();
         colorControls.AddThemeConstantOverride("separation", 12);
-        options.AddChild(colorControls);
+        highlightPage.AddChild(colorControls);
         var resetColor = new Button { Text = "↺", CustomMinimumSize = new Vector2(42, 42) };
         StyleButton(resetColor);
         resetColor.AddThemeFontSizeOverride("font_size", 26);
@@ -147,7 +231,7 @@ internal static class MapGuideSettingsMenu
             SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
             CustomMinimumSize = new Vector2(240, 48),
             FocusMode = Control.FocusModeEnum.All,
-            // Scrolling the options should not accidentally change the color.
+            // Wheel input should not accidentally change the color.
             Scrollable = false,
         };
         StyleColorSlider(colorSlider);
@@ -160,27 +244,41 @@ internal static class MapGuideSettingsMenu
         };
         colorControls.AddChild(colorSwatch);
 
+        var highlightExample = new Control { CustomMinimumSize = new Vector2(636, 240) };
+        highlightPage.AddChild(highlightExample);
+        var highlightIllustration = MapPointEncounterPreview.CreateIllustration(false, out var refreshHighlight);
+        highlightIllustration.Position = new Vector2(42, 24);
+        highlightExample.AddChild(highlightIllustration);
+        var highlightCaption = Text("", 206, 34, 22, "C4CCD1");
+        highlightCaption.Size = new Vector2(410, 180);
+        highlightCaption.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        highlightExample.AddChild(highlightCaption);
+
         var maximumScope = Text("", 0, 0, 26);
-        options.AddChild(maximumScope);
+        scopePage.AddChild(maximumScope);
+        var scopeDescription = Description(scopePage);
         var scopeChoices = new HBoxContainer();
         scopeChoices.AddThemeConstantOverride("separation", 16);
-        options.AddChild(scopeChoices);
+        scopePage.AddChild(scopeChoices);
         var scopeGroup = new ButtonGroup();
         var accessiblePaths = ScopeChoice(true, scopeGroup, out var accessibleHeading, out var refreshAccessible);
         var allPaths = ScopeChoice(false, scopeGroup, out var allHeading, out var refreshAll);
         scopeChoices.AddChild(accessiblePaths);
         scopeChoices.AddChild(allPaths);
+        var scopeCaption = Description(scopePage);
         var zeroCounts = Text("", 0, 0, 26);
-        options.AddChild(zeroCounts);
+        zeroPage.AddChild(zeroCounts);
+        var zeroDescription = Description(zeroPage);
         var choices = new HBoxContainer();
         choices.AddThemeConstantOverride("separation", 16);
-        options.AddChild(choices);
+        zeroPage.AddChild(choices);
 
         var group = new ButtonGroup();
         var hide = Choice(false, group, out var hideHeading, out var refreshHide);
         var show = Choice(true, group, out var showHeading, out var refreshShow);
         choices.AddChild(hide);
         choices.AddChild(show);
+        var zeroCaption = Description(zeroPage);
 
         var colorSaveTimer = new Godot.Timer { OneShot = true, WaitTime = 0.35 };
         popup.AddChild(colorSaveTimer);
@@ -203,7 +301,16 @@ internal static class MapGuideSettingsMenu
         };
         StyleButton(done);
         panel.AddChild(done);
-        Button[] accentButtons = [resetColor, highlightToggle, accessiblePaths, allPaths, hide, show, done];
+        // Left returns from the first option to its tab. Right and Tab use
+        // Godot's normal focus search, which excludes hidden pages.
+        Control[] firstOptions = [encounterButtons[0], resetColor, accessiblePaths, hide];
+        for (var i = 0; i < tabs.Count; i++)
+        {
+            tabs[i].FocusNeighborTop = tabs[i].GetPathTo(tabs[(i + tabs.Count - 1) % tabs.Count]);
+            tabs[i].FocusNeighborBottom = tabs[i].GetPathTo(tabs[(i + 1) % tabs.Count]);
+            firstOptions[i].FocusNeighborLeft = firstOptions[i].GetPathTo(tabs[i]);
+        }
+        Button[] accentButtons = [..tabs, ..encounterButtons, allEncounters, resetColor, highlightToggle, accessiblePaths, allPaths, hide, show, done];
 
         var locManager = LocManager.Instance;
         void RefreshLocalization()
@@ -212,6 +319,25 @@ internal static class MapGuideSettingsMenu
             string Localize(string key) => MapGuideLocalization.Get(key, language);
 
             title.Text = Localize("settings.title");
+            encounterTab.Text = encounterTitle.Text = Localize("settings.encounters");
+            highlightTab.Text = Localize("settings.highlight_color");
+            scopeTab.Text = Localize("settings.maximum_scope");
+            zeroTab.Text = Localize("settings.zero_counts");
+            encounterDescription.Text = Localize("settings.encounters_description");
+            filterCaption.Text = MapGuideSettings.EncounterMask == 0
+                ? Localize("settings.encounters_empty") : Localize("settings.encounters_example");
+            string[] encounterNames = [Localize("settings.encounter_unknown"), Localize("settings.encounter_shop"),
+                Localize("settings.encounter_treasure"), Localize("settings.encounter_rest"),
+                Localize("settings.encounter_monster"), Localize("settings.encounter_elite")];
+            for (var i = 0; i < encounterButtons.Count; i++)
+                encounterButtons[i].Text = encounterNames[i];
+            allEncounters.Text = Localize("settings.all_encounters");
+            highlightDescription.Text = Localize("settings.highlight_description");
+            highlightCaption.Text = Localize("settings.highlight_example");
+            scopeDescription.Text = Localize("settings.scope_description");
+            scopeCaption.Text = Localize("settings.scope_example");
+            zeroDescription.Text = Localize("settings.zero_description");
+            zeroCaption.Text = Localize("settings.zero_example");
             gear.TooltipText = title.Text;
             popup.Title = title.Text;
             maximumScope.Text = Localize("settings.maximum_scope");
@@ -239,6 +365,13 @@ internal static class MapGuideSettingsMenu
 
         void Refresh()
         {
+            tabs[activeTab].SetPressedNoSignal(true);
+            for (var i = 0; i < encounters.Length; i++)
+                encounterButtons[i].SetPressedNoSignal(MapEncounterFilter.Includes(MapGuideSettings.EncounterMask, encounters[i].Type));
+            allEncounters.Disabled = MapGuideSettings.EncounterMask == MapEncounterFilter.All;
+            filterCaption.Text = MapGuideSettings.EncounterMask == 0
+                ? MapGuideLocalization.Get("settings.encounters_empty", locManager.Language)
+                : MapGuideLocalization.Get("settings.encounters_example", locManager.Language);
             var accent = MapGuideSettings.HighlightColor;
             foreach (var button in accentButtons)
                 RefreshButtonAccent(button, accent);
@@ -253,6 +386,8 @@ internal static class MapGuideSettingsMenu
             colorSwatch.Modulate = colorSlider.Modulate;
             highlightToggle.SetPressedNoSignal(MapGuideSettings.HighlightEnabled);
             highlightToggle.QueueRedraw();
+            refreshFilter();
+            refreshHighlight();
             refreshAccessible();
             refreshAll();
             refreshHide();
@@ -270,6 +405,20 @@ internal static class MapGuideSettingsMenu
             MapGuideSettings.SetAccessiblePathsOnly(accessibleOnly);
             Refresh();
         }
+        for (var i = 0; i < encounters.Length; i++)
+        {
+            var type = encounters[i].Type;
+            encounterButtons[i].Toggled += included =>
+            {
+                MapGuideSettings.SetEncounterIncluded(type, included);
+                Refresh();
+            };
+        }
+        allEncounters.Pressed += () =>
+        {
+            MapGuideSettings.SetEncounterMask(MapEncounterFilter.All);
+            Refresh();
+        };
         allPaths.Pressed += () => SelectScope(false);
         accessiblePaths.Pressed += () => SelectScope(true);
         hide.Pressed += () => Select(false);
@@ -345,8 +494,7 @@ internal static class MapGuideSettingsMenu
             var available = screen.GetViewportRect().Size - new Vector2(32, 32);
             scale = Mathf.Min(scale, Mathf.Min(available.X / MenuSize.X, available.Y / MenuSize.Y));
             popup.PopupCentered(new Vector2I((int)(MenuSize.X * scale), (int)(MenuSize.Y * scale)));
-            resetColor.GrabFocus();
-            scroll.ScrollVertical = 0;
+            tabs[activeTab].GrabFocus();
         };
 
         void OnVisibilityChanged()
@@ -542,10 +690,16 @@ internal static class MapGuideSettingsMenu
     {
         button.AddThemeStyleboxOverride("normal", Box("283642", "647079", 1));
         button.AddThemeStyleboxOverride("hover", Box("364956", "DCC18A", 2));
+        button.AddThemeStyleboxOverride("disabled", Box("202B35", "46535D", 1));
         button.AddThemeStyleboxOverride("pressed", Box("3B493F", "FFD36A", 3));
         button.AddThemeStyleboxOverride("hover_pressed", Box("455449", "FFD36A", 3));
-        // Keep navigation focus without drawing a second border outside the rounded button.
-        button.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
+        // A distinct inner border keeps keyboard/controller focus visible on every tab and option.
+        var focus = Box("202B3500", "F4E5C7", 2);
+        focus.ExpandMarginLeft = -5;
+        focus.ExpandMarginRight = -5;
+        focus.ExpandMarginTop = -5;
+        focus.ExpandMarginBottom = -5;
+        button.AddThemeStyleboxOverride("focus", focus);
         button.AddThemeColorOverride("font_color", new Color("F4E5C7"));
     }
 

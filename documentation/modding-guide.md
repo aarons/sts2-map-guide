@@ -8,7 +8,7 @@ Map Guide is a small, code-only UI mod. These notes describe the approaches used
 | --- | --- |
 | [MainFile.cs](../MapGuideCode/MainFile.cs) | `[ModInitializer]` entry point: load settings and attach to the active Godot `SceneTree`. |
 | [MapPointEncounterPreview.cs](../MapGuideCode/MapPointEncounterPreview.cs) | Discover relevant nodes, calculate encounter counts from the map model, and construct/position previews. |
-| [MapLegendEncounterFilter.cs](../MapGuideCode/MapLegendEncounterFilter.cs) | Encounter selections scoped to a map screen; a revision counter lets previews skip unchanged layout work. |
+| [MapEncounterFilter.cs](../MapGuideCode/MapEncounterFilter.cs) | Stable encounter-type bits for saved filters, independent of game enum values and other mods. |
 | [MapGuideSettings.cs](../MapGuideCode/MapGuideSettings.cs) | Persistent preferences in Godot `ConfigFile` at `user://map_guide.cfg`, separate from run saves. |
 | [MapGuideSettingsMenu.cs](../MapGuideCode/MapGuideSettingsMenu.cs) | Settings controls, focus behavior, localized labels, and fonts. |
 | [MapGuideLocalization.cs](../MapGuideCode/MapGuideLocalization.cs) | Embedded translation loading and fallback lookup. |
@@ -20,9 +20,9 @@ The [project](../MapGuide.csproj) targets .NET 9 and references the installed ga
 - Observe both existing scene nodes and `SceneTree.NodeAdded`. Wait for `Ready` before using a node's initialized state, prevent duplicate attachment with instance IDs, and remove subscriptions/tracking on `TreeExiting`, including exit before readiness. Parent injected controls to the screen or node that owns their lifetime.
 - Calculate from the game model rather than neighboring UI nodes, whose readiness may differ. Here, recursive traversal of `MapPoint.Children` memoizes counts during each preview's calculation. Each encounter type is maximized independently, including the starting node; the totals need not describe one route. Counts assume the map stays fixed after attachment—dynamic map edits would need invalidation.
 - Reuse game resources and public control signals where they fit. `Focused`/`Unfocused` support mouse and controller previews; decorative controls use `MouseFilter.Ignore` so map clicks pass through. Visible previews reposition in map-local coordinates as scrolling or viewport size changes. Set `TextureRect.ExpandMode` before sizing to avoid an asset's intrinsic minimum size.
-- Match state lifetime to its purpose: legend choices belong to a map screen, while the zero-count preference survives restarts. The settings popup handles cancel, navigation focus, and hiding with its owner.
+- Match state lifetime to its purpose: the active settings tab belongs to a map screen, while encounter filters and display preferences survive restarts. Previews compare the saved filter mask to skip unchanged layout work. The settings popup handles cancel, navigation focus, and hiding with its owner.
 
-Scene paths such as `MapLegend`, legend item names, and `res://` assets are concrete dependencies, even without method patches. After a game update, inspect these integration points and test screen reopening, scrolling/resizing, mouse/controller input, and settings persistence. Compilation alone does not verify UI behavior.
+Scene paths such as `MapLegend` and `res://` assets are concrete dependencies, even without method patches. After a game update, inspect these integration points and test screen reopening, scrolling/resizing, mouse/controller input, and settings persistence. Compilation alone does not verify UI behavior.
 
 **In-game localization**
 

@@ -8,17 +8,18 @@ Hover over a map node to see the maximum number of each encounter type available
 
 Highlighted counts mark the highest count for that encounter type among nodes in the same row, including ties. The default color is gold; settings let you change it or turn highlighting off. By default, this comparison includes only accessible destinations and the paths connected to them; unreachable or already visited nodes are not highlighted. Select **All paths** in settings to include all branches in the row. Zeroes are never highlighted.
 
-Click encounter types in the map legend to filter the guide; with nothing selected, all types are shown. Selections last for the current map screen, including closing and reopening it. By default, zero-count rows are hidden, and the guide disappears when no displayed type has encounters remaining.
+Choose encounter types under **Encounters** in Map Guide settings to filter the guide. All six types are enabled by default. Filters are saved across maps, runs, and restarts, and are independent of Minty or other mods' legend selections. Unchecking every type hides the guide; **Show all encounter types** restores it. By default, zero-count rows are hidden, and the guide disappears when no displayed type has encounters remaining.
 
 The guide uses the game's room symbols and visual style, stays within the viewport, and supports both mouse and controller navigation. Map clicks pass through it.
 
 ## Settings
 
-Open settings with the gear in the map legend to choose **Hide zeroes** (the default) or **Show zeroes**. Showing zeroes keeps all selected encounter types visible, even when their counts are zero. Changes apply immediately and persist across maps, runs, and restarts, separately from run saves.
+Open settings with the gear in the map legend. A vertical tab bar separates four features, each with an explanation and an illustration, in one window without scrolling. The window remembers its active tab while the map screen exists. Changes apply immediately and persist separately from run saves.
 
-Under **Compare paths**, choose **Accessible paths** (the default, on the left) or **All paths** (on the right). The illustrated cards show the same fork: the triangle marks your position, and the crossed-out branch is unreachable. Accessible paths fades that branch and highlights the best reachable count; All paths highlights its larger count. This changes the highlight comparison, while encounter counts still follow the routes connected to the hovered node.
-
-The **Highlight color** slider is the first settings option. Move it to preview colors in the existing illustrations and control borders. Its large handle brightens on hover or navigation focus, and you can click anywhere along the slider row to choose a hue. Click the power button beside it to toggle highlighting on or off. While off, the slider dims and all counts use their ordinary blue appearance without a highlight outline; the controls keep your chosen accent color. Turning highlighting back on restores your chosen color for counts. The small reset button on the left restores the original gold color and slider position without changing whether highlighting is enabled. Your color, highlighting toggle, and path comparison preferences persist across restarts.
+- **Encounters**: Check the encounter types you want to see. A live example adds or removes rows as you toggle types, with a message when every type is off.
+- **Highlight color**: Move the slider to preview colors in the example and control borders. The power button turns highlighting on or off, remembering your chosen color; reset restores gold without changing the power state. When highlighting is off, counts use ordinary blue and the slider dims.
+- **Compare paths**: Choose **Accessible paths** (the default) or **All paths**. The illustrated cards show the same fork: the triangle marks your position, and the crossed-out branch is unreachable. Accessible paths fades that branch and highlights the best reachable count; All paths highlights its larger count. Encounter counts still follow the routes connected to the hovered node.
+- **Zero counts**: Choose **Hide zeroes** (the default) or **Show zeroes**. Side-by-side examples show the same path with missing types hidden or displayed as zero. Your encounter filters still apply on the map.
 
 Accessible paths uses the map's own legal next destinations, including Winged Boots and custom movement effects that participate in the game's travel rules. Beyond those destinations it follows normal map connections; it does not simulate future jumps, future relic acquisitions, or spending movement charges. The comparison updates as the map updates its legal destinations.
 
