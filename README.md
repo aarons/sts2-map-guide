@@ -14,12 +14,12 @@ The guide uses the game's room symbols and visual style, stays within the viewpo
 
 ## Settings
 
-Open settings with the gear in the map legend. A vertical tab bar separates four features, each with an explanation and an illustration, in one window without scrolling. The window remembers its active tab while the map screen exists. Changes apply immediately and persist separately from run saves.
+Open settings with the gear in the map legend. Four vertical tabs connect to a shared controls panel, each with an explanation and an illustration, in one window without scrolling. Highlight color opens first, and the window remembers its active tab while the map screen exists. Changes apply immediately and persist separately from run saves.
 
-- **Encounters**: Check the encounter types you want to see. A live example adds or removes rows as you toggle types, with a message when every type is off.
 - **Highlight color**: Move the slider to preview colors in the example and control borders. The power button turns highlighting on or off, remembering your chosen color; reset restores gold without changing the power state. When highlighting is off, counts use ordinary blue and the slider dims.
+- **Show zeroes**: Choose **Hide zeroes** (the default) or **Show zeroes**. Side-by-side examples show the same path with missing types hidden or displayed as zero. Your encounter filters still apply on the map.
+- **Encounters**: Check the encounter types you want to see. A live example adds or removes rows as you toggle types, with a message when every type is off.
 - **Compare paths**: Choose **Accessible paths** (the default) or **All paths**. The illustrated cards show the same fork: the triangle marks your position, and the crossed-out branch is unreachable. Accessible paths fades that branch and highlights the best reachable count; All paths highlights its larger count. Encounter counts still follow the routes connected to the hovered node.
-- **Zero counts**: Choose **Hide zeroes** (the default) or **Show zeroes**. Side-by-side examples show the same path with missing types hidden or displayed as zero. Your encounter filters still apply on the map.
 
 Accessible paths uses the map's own legal next destinations, including Winged Boots and custom movement effects that participate in the game's travel rules. Beyond those destinations it follows normal map connections; it does not simulate future jumps, future relic acquisitions, or spending movement charges. The comparison updates as the map updates its legal destinations.
 
