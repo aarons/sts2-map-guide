@@ -1,0 +1,90 @@
+<div id="mg-scope-concept" aria-label="Compare paths design concept">
+  <style>
+    #mg-scope-concept { color-scheme: dark; color: #f4e5c7; background: #283642; padding: 24px; border: 1px solid #647079; border-radius: 8px; font: 16px/1.45 Georgia, serif; }
+    #mg-scope-concept * { box-sizing: border-box; }
+    #mg-scope-concept h2 { margin: 0 0 16px; font: bold 28px/1.2 Georgia, serif; }
+    #mg-scope-concept .modes { display: flex; gap: 4px; padding: 4px; background: #202b35; border-radius: 6px; margin-bottom: 18px; }
+    #mg-scope-concept button { flex: 1; padding: 10px 6px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #c4ccd1; font: inherit; cursor: pointer; min-height: 44px; }
+    #mg-scope-concept button[aria-pressed="true"] { background: #3b493f; border-color: #bfa16c; color: #fff1c8; }
+    #mg-scope-concept button:focus-visible { outline: 2px solid #fff1c8; outline-offset: 2px; }
+    #mg-scope-concept .map { height: 425px; position: relative; overflow: hidden; color: #403c3d; background: radial-gradient(ellipse at 20% 70%, #9294a833, transparent 65%), #b5abb0; border-radius: 3px; }
+    #mg-scope-concept .routes { position: absolute; width: 100%; height: 100%; }
+    #mg-scope-concept .routes path { fill: none; stroke: #4e4851; stroke-width: 3; stroke-dasharray: 3 9; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    #mg-scope-concept .routes .past { opacity: .42; }
+    #mg-scope-concept .routes .blocked { opacity: .3; }
+    #mg-scope-concept .node { position: absolute; transform: translate(-50%, -50%); height: 35px; width: 35px; border-radius: 50%; background: #544c3f; color: #b5abb0; display: grid; place-items: center; font: bold 29px/1 Georgia, serif; }
+    #mg-scope-concept .node.unreachable { opacity: .32; }
+    #mg-scope-concept .node.current { outline: 3px solid #fff1c8; outline-offset: 5px; }
+    #mg-scope-concept .node.past { opacity: .42; }
+    #mg-scope-concept .tag { position: absolute; top: 156px; width: 62px; transform: translateX(-50%); background: #98bdc6; padding: 3px 7px; text-align: center; color: #263d51; border: 1px solid #7299a6; font: bold 34px/1.25 Georgia, serif; box-shadow: -3px 4px 0 #4e485133; transition: opacity .25s, color .25s; }
+    #mg-scope-concept .tag.best { color: #ffd36a; text-shadow: -1px -1px #574f3e, 1px -1px #574f3e, -1px 1px #574f3e, 1px 1px #574f3e; }
+    #mg-scope-concept .tag.excluded { opacity: .4; }
+    #mg-scope-concept .compare { position: absolute; top: 38px; left: 8%; width: 51%; height: 16px; border: 2px solid #655737; border-bottom: 0; transition: width .3s ease; }
+    #mg-scope-concept.all .compare { width: 83%; }
+    #mg-scope-concept .label { position: absolute; font: 14px/1.25 system-ui, sans-serif; text-align: center; transform: translateX(-50%); }
+    #mg-scope-concept .comparison-label { top: 12px; left: 50%; width: 96%; }
+    #mg-scope-concept .count-label { top: 213px; left: 50%; width: 95%; }
+    #mg-scope-concept .reachable-label { top: 270px; left: 32%; width: 45%; }
+    #mg-scope-concept .unreachable-label { top: 270px; left: 81%; width: 32%; }
+    #mg-scope-concept .current-label { top: 352px; left: 32%; font-weight: 600; }
+    #mg-scope-concept .result { padding-top: 16px; min-height: 65px; font: 16px/1.45 system-ui, sans-serif; color: #e2ddd0; }
+    #mg-scope-concept .winner { position: absolute; top: 240px; left: 48%; transform: translateX(-50%); font: 600 13px/1 system-ui, sans-serif; transition: left .3s ease; }
+    #mg-scope-concept.all .winner { left: 81%; }
+    #mg-scope-concept.no-labels .reachable-label, #mg-scope-concept.no-labels .unreachable-label { visibility: hidden; }
+    @media (max-width: 440px) { #mg-scope-concept { padding: 14px; } #mg-scope-concept .label { font-size: 12px; } #mg-scope-concept button { font-size: 14px; } }
+    @media (prefers-reduced-motion: reduce) { #mg-scope-concept * { transition: none !important; } }
+  </style>
+  <h2>Compare paths</h2>
+  <div class="modes" role="group" aria-label="Paths used to find the highest counts">
+    <button type="button" data-mode="accessible" aria-pressed="true">Accessible paths</button>
+    <button type="button" data-mode="all" aria-pressed="false">All paths</button>
+  </div>
+  <div class="map" role="img" aria-label="You took the left branch. Two destinations on the next row are reachable, with one and two elites ahead. The right branch is unreachable and has three elites ahead.">
+    <svg class="routes" viewBox="0 0 100 425" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M17 111 Q15 81 20 63 M48 111 Q53 81 48 63"/>
+      <path class="blocked" d="M81 111 Q77 80 82 63 M81 327 Q83 234 81 130"/>
+      <path d="M32 327 Q25 241 17 130 M32 327 Q43 235 48 130"/>
+      <path class="past" d="M50 410 Q39 375 32 342 M50 410 Q72 375 81 342"/>
+    </svg>
+    <div class="compare" aria-hidden="true"></div>
+    <div class="label comparison-label">Compared for the highest count</div>
+    <div class="node" style="left:17%;top:120px" aria-hidden="true">?</div>
+    <div class="node" style="left:48%;top:120px" aria-hidden="true">?</div>
+    <div class="node unreachable" style="left:81%;top:120px" aria-hidden="true">?</div>
+    <div class="tag" style="left:17%">1</div>
+    <div class="tag best" data-count="2" style="left:48%">2</div>
+    <div class="tag excluded" data-count="3" style="left:81%">3</div>
+    <div class="label count-label">Elites ahead from each destination</div>
+    <div class="winner">Highest</div>
+    <div class="label reachable-label">Reachable</div>
+    <div class="label unreachable-label">Unreachable<br><span class="scope-status">Excluded</span></div>
+    <div class="node current" style="left:32%;top:327px" aria-hidden="true">?</div>
+    <div class="node unreachable" style="left:81%;top:327px" aria-hidden="true">?</div>
+    <div class="label current-label">You are here</div>
+    <div class="node past" style="left:50%;top:410px" aria-hidden="true">?</div>
+  </div>
+  <div class="result" aria-live="polite">2 is highest among paths you can still reach.</div>
+  <script>
+    (() => {
+      const root = document.getElementById('mg-scope-concept');
+      const state = { mode: 'accessible', branchLabels: true };
+      function render() {
+        const all = state.mode === 'all';
+        root.classList.toggle('all', all);
+        root.classList.toggle('no-labels', !state.branchLabels);
+        root.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === state.mode)));
+        root.querySelector('[data-count="2"]').classList.toggle('best', !all);
+        root.querySelector('[data-count="3"]').classList.toggle('best', all);
+        root.querySelector('[data-count="3"]').classList.toggle('excluded', !all);
+        root.querySelector('.scope-status').textContent = all ? 'Included' : 'Excluded';
+        root.querySelector('.result').textContent = all ? '3 sets the highest count, even though its path is unreachable. The reachable 2 loses its highlight.' : '2 is highest among paths you can still reach.';
+      }
+      root.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => { state.mode = button.dataset.mode; render(); }));
+      render();
+      if (globalThis.Tweak) {
+        const tweak = new Tweak({ container: root, onChange: render });
+        tweak.addToggle(state, 'branchLabels', { label: 'Explicit branch labels' });
+      }
+    })();
+  </script>
+</div>
