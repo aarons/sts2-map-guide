@@ -34,7 +34,7 @@ The [validator](../scripts/validate_localization.py) checks nonempty strings, du
 
 **Workshop localization**
 
-[workshop/localizations/english.json](../workshop/localizations/english.json) independently owns listing copy. Each Steam-language JSON contains exactly `title` and `description`, preserving Steam markup and links. The current validators cap these at 128 and 7,999 UTF-8 bytes respectively, not characters. Shared publishing options and change notes live in [workshop/settings.json](../workshop/settings.json); change notes are not automatically translated. `workshop/workshop.json` is generated, not an English source.
+[workshop/localizations/english.json](../workshop/localizations/english.json) independently owns listing copy. Each Steam-language JSON contains exactly `title` and `description`, preserving Steam markup and links. The current validators cap these at 128 and 7,999 UTF-8 bytes respectively, not characters. Shared publishing options and change notes live in [workshop/settings.json](../workshop/settings.json); change notes are not automatically translated. `workshop/generated/workshop.json` is generated, not an English source.
 
 [supported-languages.json](../supported-languages.json) maps the 14 game codes to Steam codes. In particular, `esp → latam` is Latin American Spanish and `spa → spanish` is Castilian Spanish. Adding languages also requires adapting the fixed counts in the Python and C# validators.
 

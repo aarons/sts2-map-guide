@@ -108,7 +108,7 @@ Packaging requires Python 3, .NET 9, the game build dependencies, and the native
 
 `package.sh` runs `update-localizations.sh` by default and stops if the update fails. Use `./package.sh --skip-localizations` to skip the update, for example after running `update-localizations.sh` separately with custom options. Additional MSBuild arguments are passed through as before. Packaging still checks all 14 languages in both groups and their review fingerprints before building, even when the update is skipped. It builds the mod without installing it, builds the publisher, and snapshots the listing translations, English manifest, images, native library, and runtime files. It also records hashes of the release inputs and all prepared files. A failed build or detected source change preserves the previous prepared release. Previous and new mod builds are archived as versioned ZIPs in `archive/`, preserving different builds with the same version.
 
-The `workshop/` directory separates editable sources from generated review files:
+The `workshop/` directory contains editable release sources. Packaging writes all generated review files and the frozen release under the Git-ignored `workshop/generated/` directory:
 
 | Path | Purpose |
 | --- | --- |
@@ -117,12 +117,14 @@ The `workshop/` directory separates editable sources from generated review files
 | `settings.json` | Editable shared publishing settings and change note. |
 | `image.png`, `previews/` | Source thumbnail and preview images, each less than 1 MB. The gallery is shared by all listing languages and follows filename order (`01-legend-a.jpg`, `01-legend-b.jpg`, `02-settings-a.png`, `02-settings-b.png`). Packaging excludes Finder metadata. Removed source previews are removed on the next full or preview-only release; existing video previews are preserved. |
 | `mod_id.txt` | Existing Workshop item ID; keep this file. |
-| `workshop.json` | Generated English manifest for review. Edit its source files, then package again. |
-| `content/` | Generated review copy of the mod DLL and metadata; includes all in-game languages. |
-| `prepared/` | Frozen release, including all listing translations and the already-built C# publisher. |
+| `generated/workshop.json` | Generated English manifest for review. Edit its source files, then package again. |
+| `generated/content/` | Generated review copy of the mod DLL and metadata; includes all in-game languages. |
+| `generated/prepared/` | Frozen release, including all listing translations and the already-built C# publisher. |
 | `.release-state/` | Local publication receipts and backups of returned listing text and metadata. Preserve this for efficient retries; it is separate from translation review fingerprints. |
 
-Review `workshop/workshop.json`, `workshop/content/`, and the translations under `workshop/prepared/localizations/`. The frozen release and generated content are excluded from Git. The existing tracked `workshop.json` remains a generated review artifact; it is not the English source.
+Review `workshop/generated/workshop.json`, `workshop/generated/content/`, and the translations under `workshop/generated/prepared/localizations/`. Everything under `workshop/generated/` is excluded from Git; edit the source files and package again to refresh it. The checksum and temporary packaging files also live there. Publication receipts remain in `workshop/.release-state/` so they survive replacing generated packages.
+
+After updating from the old layout, run `./package.sh` to create a fresh release under `workshop/generated/`. The old `workshop/workshop.json`, `workshop/content/`, `workshop/prepared/`, and `workshop/.prepared-manifest.sha256` are no longer used and can be removed after preserving any builds you need. Keep `workshop/.release-state/`.
 
 ## Publishing and Retrying
 

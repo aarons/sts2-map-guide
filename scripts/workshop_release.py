@@ -147,8 +147,10 @@ def package(root, build_args):
     workspace = root / "workshop"
     manifest, item = preflight(root)
     before = inputs(root)
+    generated = workspace / "generated"
+    generated.mkdir(exist_ok=True)
     # Use one filesystem so promotion and rollback are directory renames.
-    with tempfile.TemporaryDirectory(prefix=".package-", dir=workspace) as temp:
+    with tempfile.TemporaryDirectory(prefix=".package-", dir=generated) as temp:
         temporary = Path(temp)
         build = temporary / "build"
         prepared = temporary / "prepared"
@@ -182,7 +184,7 @@ def package(root, build_args):
             "contentFingerprint": content_hash, "files": files, "inputs": before,
         })
         (temporary / ".prepared-manifest.sha256").write_text(digest((prepared / "release-manifest.json").read_bytes()) + "\n")
-        archive(root, workspace / "content")
+        archive(root, generated / "content")
         archive(root, prepared / "content")
         # Prepare review copies before replacing any previous output.
         shutil.copytree(prepared / "content", temporary / "content")
@@ -190,7 +192,7 @@ def package(root, build_args):
         promoted, saved = [], []
         try:
             for name in ("content", "workshop.json", "prepared", ".prepared-manifest.sha256"):
-                destination = workspace / name
+                destination = generated / name
                 if destination.exists():
                     destination.rename(temporary / f"old-{name}")
                     saved.append(name)
@@ -198,18 +200,21 @@ def package(root, build_args):
                 promoted.append(name)
         except BaseException:
             for name in reversed(promoted):
-                (workspace / name).rename(temporary / name)
+                (generated / name).rename(temporary / name)
             for name in reversed(saved):
-                (temporary / f"old-{name}").rename(workspace / name)
+                (temporary / f"old-{name}").rename(generated / name)
             raise
-    print("Package ready: workshop/workshop.json (English), workshop/content/, and workshop/prepared/.")
-    print("Review the English manifest and prepared/localizations/. ./release.sh --dry-run checks the snapshot offline.")
+    print("Package ready: workshop/generated/ (English manifest, content review copy, and prepared release).")
+    print("Review workshop/generated/workshop.json, content/, and prepared/localizations/ within that directory.")
+    print("./release.sh --dry-run checks the snapshot offline.")
     print("Packaging does not install or publish anything.")
 
 
 def check(root):
-    workspace = root / "workshop"
+    workspace = root / "workshop/generated"
     prepared = workspace / "prepared"
+    if not (prepared / "release-manifest.json").is_file():
+        raise ValueError("No prepared release in workshop/generated/; run ./package.sh and review the new package")
     if digest((prepared / "release-manifest.json").read_bytes()) != (workspace / ".prepared-manifest.sha256").read_text().strip():
         raise ValueError("Prepared release manifest changed; run ./package.sh again")
     manifest = read_json(prepared / "release-manifest.json")

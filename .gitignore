@@ -1,10 +1,14 @@
 references/
 bin/
 obj/
+workshop/generated/
+# Legacy package outputs from older checkouts
+workshop/workshop.json
 workshop/content/
 workshop/prepared/
 workshop/.prepared-manifest.sha256
 workshop/.package-*/
+# Local workflow state
 workshop/.workflow.lock
 workshop/.release-state/
 __pycache__/

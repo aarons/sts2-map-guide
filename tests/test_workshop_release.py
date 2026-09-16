@@ -52,10 +52,15 @@ class WorkshopReleaseTests(unittest.TestCase):
 
     def test_english_review_and_all_translations_are_frozen_without_changing_sources(self):
         before = workflow.inputs(self.root)
+        workshop_before = workflow.hashes(self.root / "workshop")
         self.package()
         self.assertEqual(before, workflow.inputs(self.root))
+        workshop_after = {name: value for name, value in workflow.hashes(self.root / "workshop").items()
+                          if not name.startswith("generated/")}
+        self.assertEqual(workshop_before, workshop_after)
         prepared = workflow.check(self.root)
-        manifest = workflow.read_json(self.root / "workshop/workshop.json")
+        self.assertEqual(prepared, self.root / "workshop/generated/prepared")
+        manifest = workflow.read_json(self.root / "workshop/generated/workshop.json")
         english = workflow.read_json(self.root / "workshop/localizations/english.json")
         self.assertEqual({k: manifest[k] for k in english}, english)
         self.assertEqual(len(list((prepared / "localizations").glob("*.json"))), 14)
@@ -67,9 +72,20 @@ class WorkshopReleaseTests(unittest.TestCase):
         self.package()
         self.assertEqual(len(list((self.root / "archive").glob("*.zip"))), 1)
 
+    def test_legacy_package_requires_repackaging_without_launching_publisher(self):
+        self.package()
+        generated = self.root / "workshop/generated"
+        for path in generated.iterdir():
+            path.rename(self.root / "workshop" / path.name)
+        generated.rmdir()
+        with patch.object(workflow.subprocess, "run") as run:
+            with self.assertRaisesRegex(ValueError, "No prepared release.*run ./package.sh"):
+                workflow.release(self.root, argparse.Namespace(language=None, dry_run=True, previews_only=False))
+            run.assert_not_called()
+
     def test_stale_translations_fail_before_building_and_preserve_previous_package(self):
         self.package()
-        before = workflow.hashes(self.root / "workshop/prepared")
+        before = workflow.hashes(self.root / "workshop/generated")
         path = self.root / "workshop/localizations/english.json"
         english = workflow.read_json(path)
         english["title"] += " changed"
@@ -78,31 +94,31 @@ class WorkshopReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Translations need review"):
             self.package()
         self.assertEqual(self.calls, [])
-        self.assertEqual(before, workflow.hashes(self.root / "workshop/prepared"))
+        self.assertEqual(before, workflow.hashes(self.root / "workshop/generated"))
 
     def test_build_failure_or_source_race_preserves_previous_output(self):
         self.package()
-        before = workflow.hashes(self.root / "workshop/prepared")
+        before = workflow.hashes(self.root / "workshop/generated")
         def fail(command, **kwargs):
             raise subprocess.CalledProcessError(1, command)
         with self.assertRaises(subprocess.CalledProcessError):
             self.package(fail)
-        self.assertEqual(before, workflow.hashes(self.root / "workshop/prepared"))
+        self.assertEqual(before, workflow.hashes(self.root / "workshop/generated"))
         def change(command, **kwargs):
             result = self.build(command, **kwargs)
             (self.root / "MapGuideCode/MainFile.cs").write_text("changed while building")
             return result
         with self.assertRaisesRegex(ValueError, "changed during packaging"):
             self.package(change)
-        self.assertEqual(before, workflow.hashes(self.root / "workshop/prepared"))
+        self.assertEqual(before, workflow.hashes(self.root / "workshop/generated"))
 
     def test_release_rejects_changed_sources_prepared_files_and_review_copy(self):
         self.package()
         for name in ("MapGuideCode/MainFile.cs", "workshop/localizations/japanese.json",
-                     "workshop/settings.json", "workshop/prepared/localizations/japanese.json",
-                     "workshop/prepared/content/MapGuide.dll", "workshop/workshop.json",
-                     "workshop/prepared/release-manifest.json",
-                     "workshop/content/MapGuide.dll", "workshop/mod_id.txt"):
+                     "workshop/settings.json", "workshop/generated/prepared/localizations/japanese.json",
+                     "workshop/generated/prepared/content/MapGuide.dll", "workshop/generated/workshop.json",
+                     "workshop/generated/prepared/release-manifest.json",
+                     "workshop/generated/content/MapGuide.dll", "workshop/mod_id.txt"):
             with self.subTest(name=name):
                 path = self.root / name
                 before = path.read_bytes()
@@ -119,8 +135,10 @@ class WorkshopReleaseTests(unittest.TestCase):
             self.assertEqual(status, 1)
             command = run.call_args.args[0]
             self.assertEqual(command[0], "dotnet")
-            self.assertTrue(command[1].endswith("prepared/publisher/WorkshopLocalization.dll"))
+            self.assertTrue(command[1].endswith("workshop/generated/prepared/publisher/WorkshopLocalization.dll"))
             self.assertIn("publish", command)
+            self.assertEqual(command[command.index("--state-directory") + 1],
+                             str(self.root / "workshop/.release-state"))
             self.assertEqual(command[-2:], ["--language", "japanese"])
             self.assertFalse(any(word in command for word in ("run", "build", "package", "update-localizations.sh")))
 
@@ -149,7 +167,7 @@ class WorkshopReleaseTests(unittest.TestCase):
 
     def test_listing_only_changes_do_not_change_shared_content_fingerprint(self):
         self.package()
-        before = workflow.read_json(self.root / "workshop/prepared/release-manifest.json")["contentFingerprint"]
+        before = workflow.read_json(self.root / "workshop/generated/prepared/release-manifest.json")["contentFingerprint"]
         path = self.root / "workshop/localizations/japanese.json"
         listing = workflow.read_json(path)
         listing["title"] += "!"
@@ -160,7 +178,7 @@ class WorkshopReleaseTests(unittest.TestCase):
         records["translations"]["workshop/localizations/japanese.json"]["translation_sha256"] = fingerprint(listing)
         workflow.write_json(records_path, records)
         self.package()
-        after = workflow.read_json(self.root / "workshop/prepared/release-manifest.json")["contentFingerprint"]
+        after = workflow.read_json(self.root / "workshop/generated/prepared/release-manifest.json")["contentFingerprint"]
         self.assertEqual(before, after)
 
     def test_lock_blocks_concurrent_package_and_release(self):

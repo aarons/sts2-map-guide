@@ -9,7 +9,7 @@ for arg in "$@"; do
             echo "Usage: ./package.sh [--skip-localizations] [MSBuild arguments]"
             echo "Update localizations, validate translation freshness, and prepare an English Workshop manifest plus all languages."
             echo "  --skip-localizations  Skip updating localizations; freshness validation still runs."
-            echo "Builds a frozen release in workshop/prepared/. Does not install or publish."
+            echo "Builds a frozen release in workshop/generated/prepared/. Does not install or publish."
             exit 0
             ;;
         --skip-localizations) update_localizations=false ;;

@@ -18,7 +18,7 @@ description in full, preserving good translations and established terminology.
 For context, read README.md (Path Guide and Map Terminology); you may consult
 localization/$game_language.json for consistent game terminology. Current Workshop
 English is authoritative for listing content; do not substitute the
-generated workshop/workshop.json or expand the listing with unrelated README details.
+generated workshop/generated/workshop.json or expand the listing with unrelated README details.
 Use git history for $source if needed to understand changes.
 
 For every non-English listing, end the description with a separate paragraph
@@ -37,7 +37,7 @@ Follow regional conventions: latam/esp is Latin American Spanish, while
 spanish/spa is Castilian Spanish. supported-languages.json defines the mapping.
 
 Do not edit English, in-game translations, other locales, review fingerprints,
-workshop/workshop.json, workshop/settings.json, changelogs, code, or documentation. Do not commit, package,
+workshop/generated/workshop.json, workshop/settings.json, changelogs, code, or documentation. Do not commit, package,
 publish, connect to Steam, or invoke update-localizations.sh. The caller validates
 this file and records its fingerprints after your successful run; other locales
 may still be stale. Preserve correct text unchanged when no edit is needed.
