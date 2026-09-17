@@ -18,12 +18,48 @@ var tests = new (string Name, Action Test)[]
         steam.Previews = [new("02-settings-b.png", 0), new("video", 1), new("01-legend-a.jpg", 0)];
         Assert(publisher.Run(release, null, previewsOnly: true) == 0);
         Assert(steam.Calls.SequenceEqual(new[] { "previews" }));
+        Assert(steam.ForcePreviews);
         Assert(steam.ContentUploads == 0 && steam.Metadata == "");
         Assert(steam.Previews.Any(p => p.Type == 1));
         Assert(!File.Exists(Path.Combine(state, "3796995909-123.json")));
         Assert(publisher.Run(release, null, previewsOnly: true) == 0);
         Assert(steam.Calls.SequenceEqual(new[] { "previews", "previews" }));
         Throws<ArgumentException>(() => publisher.Run(release, "english", previewsOnly: true));
+    })),
+    ("matching filenames with blank URLs are repaired on normal retry", () => WithFixture((release, steam, publisher, state) =>
+    {
+        Assert(publisher.Run(release, null) == 0);
+        steam.Previews = steam.Previews.Select(p => p with { Url = "" }).ToArray();
+        steam.Calls.Clear();
+        Assert(publisher.Run(release, null) == 0);
+        Assert(steam.Calls.SequenceEqual(new[] { "previews" }));
+        Assert(!steam.ForcePreviews && steam.ContentUploads == 1);
+    })),
+    ("dead image URLs are repaired on normal retry", () => WithFixture((release, steam, publisher, state) =>
+    {
+        Assert(publisher.Run(release, null) == 0);
+        steam.DeadUrl = steam.Previews[0].Url;
+        steam.Calls.Clear();
+        Assert(publisher.Run(release, null) == 0);
+        Assert(steam.Calls.SequenceEqual(new[] { "previews" }));
+        Assert(steam.ContentUploads == 1);
+    })),
+    ("preview plan preserves only verified unchanged images in the same slots", () => WithFixture((release, steam, publisher, state) =>
+    {
+        var files = PreviewGallery.Files(release);
+        Preview[] previous = files.Select(p => new Preview(Path.GetFileName(p), 0, "https://example.com/image")).ToArray();
+        Assert(!PreviewGallery.Plan(previous, files, (_, _) => true).Any());
+        // A changed image is replaced even when its filename is unchanged.
+        Assert(PreviewGallery.Plan(previous, files, (_, path) => path != files[1])
+            .SequenceEqual(new PreviewChange[] { new(1, files[1]) }));
+        previous[2] = previous[2] with { Url = "" };
+        Assert(PreviewGallery.Plan(previous, files, (_, _) => true)
+            .SequenceEqual(new PreviewChange[] { new(2, files[2]) }));
+        // Force mode never reuses entries; reordered files never reuse the wrong slot.
+        Assert(PreviewGallery.Plan(previous, files).Count() == files.Length);
+        (previous[0], previous[1]) = (previous[1], previous[0]);
+        Assert(PreviewGallery.Plan(previous, files, (_, _) => true).Select(p => p.Index)
+            .SequenceEqual(new int?[] { 0, 1, 2 }));
     })),
     ("missing previews repair despite unchanged content fingerprint", () => WithFixture((release, steam, publisher, state) =>
     {
@@ -190,6 +226,9 @@ sealed class FakeSteam : IWorkshopClient
     public int ContentUploads;
     public Preview[] Previews = [];
     public bool IgnorePreviews, FailPreviewDownload;
+    public bool ForcePreviews;
+    public string? DeadUrl;
+    private int galleryVersion;
     public string? FailLanguage, IgnoreLanguage;
     public bool LoseContentResponse, FailDependencies, OverwriteEnglish;
     public RemoteItem Read(ulong itemId, string language)
@@ -206,16 +245,20 @@ sealed class FakeSteam : IWorkshopClient
     private void SetPreviews(PreparedRelease release)
     {
         if (IgnorePreviews) return;
+        galleryVersion++;
         Previews = Previews.Where(p => p.Type != 0).Concat(PreviewGallery.Files(release)
-            .Select(p => new Preview(Path.GetFileName(p), 0, "https://example.com/image"))).ToArray();
+            .Select(p => new Preview(Path.GetFileName(p), 0, $"https://example.com/{galleryVersion}/{Path.GetFileName(p)}"))).ToArray();
     }
-    public void UploadPreviews(PreparedRelease release, RemoteItem previous)
+    public void UploadPreviews(PreparedRelease release, RemoteItem previous, bool force = false)
     {
+        ForcePreviews = force;
         Calls.Add("previews"); SetPreviews(release);
     }
     public void VerifyPreviewDownloads(Preview[] previews)
     {
-        if (FailPreviewDownload) throw new IOException("Simulated missing image on Steam CDN");
+        if (FailPreviewDownload || previews.Any(p => p.Type == PreviewGallery.ImageType
+            && (!PreviewGallery.HasImageUrl(p) || p.Url == DeadUrl)))
+            throw new IOException("Simulated missing image on Steam CDN");
     }
     public void ReconcileDependencies(ulong itemId, ulong[] previous, ulong[] desired)
     {

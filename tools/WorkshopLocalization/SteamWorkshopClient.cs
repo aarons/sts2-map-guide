@@ -182,9 +182,25 @@ internal sealed class SteamWorkshopClient : IWorkshopClient
         Submit(handle, settings.TryGetProperty("changeNote", out var note) ? note.GetString() : null, "upload shared content");
     }
 
-    private static void SetPreviews(UGCUpdateHandle_t handle, PreparedRelease release, RemoteItem previous)
+    private static void SetPreviews(UGCUpdateHandle_t handle, PreparedRelease release, RemoteItem previous, bool force = false)
     {
-        foreach (var change in PreviewGallery.Plan(previous.Previews, PreviewGallery.Files(release)))
+        using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+        bool CanReuse(Preview preview, string path)
+        {
+            // Check the actual bytes, not just filenames or undocumented CDN URL hashes.
+            // Replacing an unchanged image needlessly risks invalidating its Steam reference.
+            var local = File.ReadAllBytes(path);
+            try
+            {
+                var remote = http.GetByteArrayAsync(preview.Url).GetAwaiter().GetResult();
+                return local.AsSpan().SequenceEqual(remote);
+            }
+            catch (Exception error) when (error is HttpRequestException or IOException or OperationCanceledException)
+            {
+                return false;
+            }
+        }
+        foreach (var change in PreviewGallery.Plan(previous.Previews, PreviewGallery.Files(release), force ? null : CanReuse))
         {
             if (change.Path == null)
                 Require(SteamUGC.RemoveItemPreview(handle, (uint)change.Index!.Value), "remove preview");
@@ -195,10 +211,10 @@ internal sealed class SteamWorkshopClient : IWorkshopClient
         }
     }
 
-    public void UploadPreviews(PreparedRelease release, RemoteItem previous)
+    public void UploadPreviews(PreparedRelease release, RemoteItem previous, bool force = false)
     {
         var handle = Start(release.ItemId);
-        SetPreviews(handle, release, previous);
+        SetPreviews(handle, release, previous, force);
         Submit(handle, null, "upload shared previews");
     }
 

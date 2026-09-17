@@ -13,7 +13,7 @@ internal interface IWorkshopClient : IDisposable
     ulong UserId { get; }
     RemoteItem Read(ulong itemId, string language);
     void UploadContent(PreparedRelease release, RemoteItem previous);
-    void UploadPreviews(PreparedRelease release, RemoteItem previous);
+    void UploadPreviews(PreparedRelease release, RemoteItem previous, bool force = false);
     void VerifyPreviewDownloads(Preview[] previews);
     void ReconcileDependencies(ulong itemId, ulong[] previous, ulong[] desired);
     void UploadListing(ulong itemId, Listing listing);
@@ -123,7 +123,7 @@ internal sealed class Publisher(IWorkshopClient client, string stateDirectory, A
         if (previewsOnly)
         {
             Backup(release, "previews", englishBefore);
-            client.UploadPreviews(release, englishBefore);
+            client.UploadPreviews(release, englishBefore, force: true);
             var after = Read(release.ItemId, "english");
             VerifyPreviews(release, after);
             if (!Matches(after, englishExpected) || after.Metadata != englishBefore.Metadata)
@@ -136,7 +136,17 @@ internal sealed class Publisher(IWorkshopClient client, string stateDirectory, A
             if (englishBefore.Metadata == release.Marker)
             {
                 log("Skip shared content: Steam already has this prepared content fingerprint.");
-                if (!PreviewGallery.Matches(release, englishBefore))
+                var repairPreviews = !PreviewGallery.Matches(release, englishBefore);
+                if (!repairPreviews)
+                {
+                    try { client.VerifyPreviewDownloads(englishBefore.Previews); }
+                    catch (IOException error)
+                    {
+                        log($"Repair shared previews: {error.Message}");
+                        repairPreviews = true;
+                    }
+                }
+                if (repairPreviews)
                 {
                     Backup(release, "previews", englishBefore);
                     client.UploadPreviews(release, englishBefore);
