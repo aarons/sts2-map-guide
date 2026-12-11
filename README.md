@@ -2,6 +2,8 @@
 
 Map Guide is a Slay the Spire 2 mod that previews encounter counts along map routes, helping you choose a path without scrolling ahead to count encounters.
 
+The same DLL supports stable v0.111.1 and public beta v0.115.0.
+
 ## Path Guide
 
 Hover over a map node to see the maximum number of each encounter type available along routes starting there, including the hovered node itself. Each type is maximized independently: the elite and rest maximums may come from different routes after a branch.
@@ -15,6 +17,8 @@ The guide uses the game's room symbols and visual style, stays within the viewpo
 ## Settings
 
 Open settings with the gear in the map legend. Four vertical tabs connect to a shared controls panel, each with an explanation and an illustration, in one window without scrolling. Highlight color opens first, and the window remembers its active tab while the map screen exists. Changes apply immediately and persist separately from run saves.
+
+On the beta, Map Guide copies your existing preferences into the game's account-specific mod storage the first time it finds them. Stable keeps using the original settings file. Later changes stay on the branch where you make them.
 
 - **Highlight color**: The **Enable highlighting** slide toggle sits above the color controls and remembers your chosen color when switched off. Move the hue slider to preview colors in the example and control borders; the adjacent reset button restores gold without changing the toggle. When highlighting is off, counts use ordinary blue and the slider dims.
 - **Show zeroes**: Choose **Show zeroes** on the left or **Hide zeroes** (the default) on the right. Side-by-side examples show the same path with missing types displayed as zero or hidden. Your encounter filters still apply on the map.

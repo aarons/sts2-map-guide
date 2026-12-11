@@ -1,12 +1,15 @@
 using Godot;
 using MegaCrit.Sts2.Core.Map;
+using MegaCrit.Sts2.Core.Modding;
 
 namespace MapGuide.MapGuideCode;
 
 internal static class MapGuideSettings
 {
-    private const string SettingsPath = "user://map_guide.cfg";
+    private const string SettingsName = "map_guide.cfg";
+    private const string LegacyPath = "user://" + SettingsName;
     private static readonly ConfigFile Config = new();
+    private static Func<string, string, bool>? _writeText;
 
     public const int DefaultHighlightPosition = 43;
     public const int MaximumHighlightPosition = 360;
@@ -25,7 +28,7 @@ internal static class MapGuideSettings
 
     public static void Load()
     {
-        var error = Config.Load(SettingsPath);
+        var error = LoadConfig();
         if (error == Error.FileNotFound)
             return;
         if (error != Error.Ok)
@@ -51,6 +54,29 @@ internal static class MapGuideSettings
         value = Config.GetValue("guides", "highlight_enabled", true);
         if (value.VariantType == Variant.Type.Bool)
             HighlightEnabled = value.AsBool();
+    }
+
+    private static Error LoadConfig()
+    {
+        // Stable has no ModStorage type. Bind its public API during initialization
+        // so the same DLL also loads and builds against the stable game.
+        var storageType = typeof(ModInitializerAttribute).Assembly.GetType("MegaCrit.Sts2.Core.Modding.ModStorage");
+        if (storageType == null)
+            return Config.Load(LegacyPath);
+
+        var store = storageType.GetMethod("For", [typeof(string)])!.Invoke(null, [MainFile.ModId]);
+        _writeText = storageType.GetMethod("WriteText")!.CreateDelegate<Func<string, string, bool>>(store);
+        var exists = storageType.GetMethod("Exists")!.CreateDelegate<Func<string, bool>>(store);
+        if (exists(SettingsName))
+        {
+            var readText = storageType.GetMethod("ReadText")!.CreateDelegate<Func<string, string?>>(store);
+            return readText(SettingsName) is string text ? Config.Parse(text) : Error.FileCantRead;
+        }
+
+        var error = Config.Load(LegacyPath);
+        if (error == Error.Ok)
+            Save(); // Keep the imported settings in memory even if the copy fails.
+        return error;
     }
 
     public static Error SetEncounterIncluded(MapPointType type, bool included)
@@ -110,7 +136,11 @@ internal static class MapGuideSettings
 
     private static Error Save()
     {
-        var error = Config.Save(SettingsPath);
+        var error = Error.Ok;
+        if (_writeText == null)
+            error = Config.Save(LegacyPath);
+        else if (!_writeText(SettingsName, Config.EncodeToText()))
+            error = Error.FileCantWrite;
         if (error != Error.Ok)
             GD.PushWarning($"[{MainFile.ModId}] Could not save settings: {error}");
         return error;

@@ -1,6 +1,6 @@
 {
   "visibility": "public",
-  "changeNote": "1.4.0\n\nUpdated the settings panel to add a filtering option, as well as improve several examples.\n\n- Now can filter encounter types for the guide in the settings menu. Replaces the old behavior of using the map legend to toggle filters, since other mods also modified how the legend works.\n- Switched to a tab layout to make room for the additional settings.\n- Added an animated map example to the path comparison page, to improve the explanation of what it was doing.\n\n────────────────────\n\n更新设置面板，新增筛选选项，并改进了多处示例。\n\n- 现在可以在设置菜单中筛选指南显示的遭遇类型。由于其他模组也会修改地图图例的功能，此选项取代了原先通过点击图例切换筛选的方式。\n- 设置面板改用选项卡布局，为新增设置留出空间。\n- 在“比较路线”页面添加了动态地图示例，更直观地说明该功能的作用。",
+  "changeNote": "1.4.1\n\nUpdated Map Guide for stable v0.111.1 and public beta v0.115.0.\n\n- On the beta, Map Guide imports your existing settings into the game's per-account mod storage. Later changes on stable and beta are saved separately.\n- Restored the dotted paths and circled node in the beta's Compare paths illustration.\n\n────────────────────\n\n地图指南现已适配正式版 v0.111.1 和公开测试版 v0.115.0。\n\n- 在测试版中，地图指南会将已有设置导入游戏为当前账号提供的模组存储空间。此后，正式版和测试版会分别保存设置。\n- 修复了测试版中“比较路线”示意图的虚线路径和节点圆圈缺失的问题。",
   "tags": ["QoL", "Utility"],
   "dependencies": [],
   "contentDescriptors": []

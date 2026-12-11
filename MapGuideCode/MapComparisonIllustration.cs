@@ -5,7 +5,9 @@ namespace MapGuide.MapGuideCode;
 // A fixed example, independent of the run, encounter filters, and map input.
 internal sealed class MapComparisonIllustration
 {
-    private const string MapArt = "res://images/atlases/compressed.sprites/map/";
+    private static readonly string MapArt = ResourceLoader.Exists("res://images/atlases/compressed_atlas.sprites/map_dot.tres")
+        ? "res://images/atlases/compressed_atlas.sprites/"
+        : "res://images/atlases/compressed.sprites/map/";
     private const string Icons = "res://images/atlases/ui_atlas.sprites/map/icons/";
     private readonly Control _comparison;
     private readonly Control _unreachableCount;

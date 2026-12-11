@@ -9,7 +9,7 @@ Map Guide is a small, code-only UI mod. These notes describe the approaches used
 | [MainFile.cs](../MapGuideCode/MainFile.cs) | `[ModInitializer]` entry point: load settings and attach to the active Godot `SceneTree`. |
 | [MapPointEncounterPreview.cs](../MapGuideCode/MapPointEncounterPreview.cs) | Discover relevant nodes, calculate encounter counts from the map model, and construct/position previews. |
 | [MapEncounterFilter.cs](../MapGuideCode/MapEncounterFilter.cs) | Stable encounter-type bits for saved filters, independent of game enum values and other mods. |
-| [MapGuideSettings.cs](../MapGuideCode/MapGuideSettings.cs) | Persistent preferences in Godot `ConfigFile` at `user://map_guide.cfg`, separate from run saves. |
+| [MapGuideSettings.cs](../MapGuideCode/MapGuideSettings.cs) | Reads and writes Godot `ConfigFile` text. Stable uses `user://map_guide.cfg`. The beta imports that file when its account has no stored settings and saves subsequent edits through `ModStorage.For("MapGuide")`. |
 | [MapGuideSettingsMenu.cs](../MapGuideCode/MapGuideSettingsMenu.cs) | Settings controls, focus behavior, localized labels, and fonts. |
 | [MapGuideLocalization.cs](../MapGuideCode/MapGuideLocalization.cs) | Embedded translation loading and fallback lookup. |
 
