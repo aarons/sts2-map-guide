@@ -14,6 +14,7 @@ workshop/.release-state/
 __pycache__/
 /archive/
 /output/recordings/
+/output/archive/2026-09-11/demo-trimmed.mov
 mod-uploader.log
 .godot/
 
